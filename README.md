@@ -231,6 +231,25 @@ Dashboard updates learning analytics and performance metrics in real time.
 * Secure authentication and user management
 
 ---
+<img width="1919" height="766" alt="image" src="https://github.com/user-attachments/assets/2040f091-721f-41a6-9f51-0c2ce2239e74" />
+<img width="799" height="729" alt="image" src="https://github.com/user-attachments/assets/9984c231-3fa2-491a-bd70-de6d1262f1c8" />
+<img width="685" height="459" alt="image" src="https://github.com/user-attachments/assets/e4a41d28-452c-4af5-a22a-5117bf1842fb" />
+<img width="1919" height="861" alt="image" src="https://github.com/user-attachments/assets/c1b7c1d6-70e8-45d3-8f7a-f6afc49ef647" />
+<img width="284" height="292" alt="image" src="https://github.com/user-attachments/assets/46af538d-7fa8-4ac3-b1cf-26ee7b85c90b" />
+<img width="1916" height="520" alt="image" src="https://github.com/user-attachments/assets/c72a7f4f-6f77-4eb2-b1dc-0502ed8b996c" />
+<img width="1909" height="855" alt="image" src="https://github.com/user-attachments/assets/e438685b-205a-4161-b047-aa3318383c33" />
+<img width="1051" height="853" alt="image" src="https://github.com/user-attachments/assets/49a7b1a0-77d3-4149-a416-6d0503a52c58" />
+<img width="829" height="472" alt="image" src="https://github.com/user-attachments/assets/0c1d0c5e-bdc8-4de8-bc83-6c9e7fcb6eda" />
+<img width="768" height="809" alt="image" src="https://github.com/user-attachments/assets/2019b413-1084-46db-9b54-23e91a8b69b2" />
+
+
+
+
+
+
+
+
+
 
 
 
