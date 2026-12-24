@@ -21,8 +21,13 @@ import { AuthContext } from "../context/AuthContext";
 import API_BASE_URL from "../config";
 
 export default function Courses() {
-  // A course suggested on the dashboard opens the generator already filled in.
-  const suggestion = useLocation().state?.suggestion;
+  // A course suggested on the dashboard, or a topic sent by Voca AI, opens the
+  // generator already filled in.
+  const location = useLocation();
+  const params = new URLSearchParams(location.search);
+  const topic = params.get("topic")?.trim().slice(0, 120);
+  const suggestion =
+    location.state?.suggestion || (topic ? { title: topic, difficulty: params.get("level") } : undefined);
   const [isDialogOpen, setIsDialogOpen] = useState(Boolean(suggestion));
   const [isGenerating, setIsGenerating] = useState(false);
   const { token } = useContext(AuthContext);

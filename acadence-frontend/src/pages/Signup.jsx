@@ -1,10 +1,11 @@
 import React, { useState, useContext } from "react";
 import { AuthContext } from "../context/AuthContext";
-import { Navigate, Link } from "react-router-dom";
+import { Navigate, Link, useLocation } from "react-router-dom";
 import toast from "react-hot-toast";
 
 export default function Signup() {
   const { signup, token } = useContext(AuthContext);
+  const location = useLocation();
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [loading, setLoading] = useState(false);
 
@@ -75,8 +76,8 @@ export default function Signup() {
     }
   };
 
-  // Signing in (or already being signed in) goes straight to the dashboard.
-  if (token) return <Navigate to="/dashboard" replace />;
+  // Signing in (or already being signed in) continues to the page they wanted.
+  if (token) return <Navigate to={location.state?.from || "/dashboard"} replace />;
 
   return (
     <div className="min-h-screen pt-24 flex items-center justify-center" style={{ backgroundColor: 'var(--color-bg-secondary)' }}>
@@ -177,7 +178,7 @@ export default function Signup() {
 
         <p className="text-sm mt-6 text-center" style={{ color: 'var(--color-text-secondary)' }}>
           Already have an account?{" "}
-          <Link to="/login" className="font-medium" style={{ color: 'var(--color-primary)' }}>
+          <Link to="/login" state={location.state} className="font-medium" style={{ color: 'var(--color-primary)' }}>
             Login
           </Link>
         </p>

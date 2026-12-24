@@ -4,6 +4,7 @@ import User from "../models/User.js";
 import SsoTicket from "../models/SsoTicket.js";
 import { getApp } from "../config/apps.js";
 import { authenticateToken } from "../middleware/auth.js";
+import { signAppToken } from "../middleware/appAuth.js";
 import { authLimiter } from "../middleware/rateLimit.js";
 
 const router = express.Router();
@@ -72,7 +73,13 @@ router.post("/redeem", authLimiter, async (req, res) => {
     const user = ticket && (await User.findById(ticket.userId));
     if (!user) return res.status(400).json({ message: "This sign-in link has expired" });
 
-    res.json({ id: user._id.toString(), email: user.email, name: user.name });
+    res.json({
+      id: user._id.toString(),
+      email: user.email,
+      name: user.name,
+      // For the app's server only: lets it read or save this learner's resumes.
+      ...(app.usesResumes && { token: signAppToken(user._id, String(name)) }),
+    });
   } catch (error) {
     console.error("SSO redeem failed:", error.message);
     res.status(500).json({ message: "Sign-in failed" });
