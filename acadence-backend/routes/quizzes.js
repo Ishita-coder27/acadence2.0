@@ -88,6 +88,7 @@ router.post('/', authenticateToken, async (req, res) => {
     });
 
     await quiz.save();
+    await Course.updateOne({ _id: courseId }, { source: 'custom' });
 
     res.status(201).json({
       message: 'Quiz created successfully',
@@ -124,6 +125,7 @@ router.put('/:id', authenticateToken, async (req, res) => {
       { title, description, questions, score },
       { new: true, runValidators: true }
     );
+    await Course.updateOne({ _id: quiz.courseId }, { source: 'custom' });
 
     res.json({
       message: 'Quiz updated successfully',
@@ -154,6 +156,7 @@ router.delete('/:id', authenticateToken, async (req, res) => {
     }
 
     await Quiz.findByIdAndDelete(req.params.id);
+    await Course.updateOne({ _id: quiz.courseId }, { source: 'custom' });
 
     res.json({ message: 'Quiz deleted successfully' });
   } catch (error) {

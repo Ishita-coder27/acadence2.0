@@ -1,5 +1,6 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import dotenv from "dotenv";
+import { parseAiJson } from "../utils/parseAiJson.js";
 
 dotenv.config();
 
@@ -43,3 +44,7 @@ export const getChatbotModel = () =>
     topK: 40,
     maxOutputTokens: 4096,
   });
+
+/** Asks for JSON and returns it parsed. `prompt` is text, or a list of text and file parts. */
+export const askForJson = async (prompt) =>
+  parseAiJson((await getCourseGenerationModel().generateContent(prompt)).response.text());

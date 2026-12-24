@@ -7,6 +7,7 @@ import { startSuite } from "./suite/suite";
 import "./index.css";
 import "./suite/suite.css";
 import "./app.css";
+import "./study.css";
 
 startSuite("acadence");
 

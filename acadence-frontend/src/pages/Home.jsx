@@ -1,22 +1,33 @@
 import { useContext, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { FaEnvelope, FaGithub, FaWhatsapp } from "react-icons/fa";
 import { AuthContext } from "../context/AuthContext";
-import TopicPlayground from "../components/TopicPlayground";
+import { CourseDemo, ResumeDemo, SearchDemo, VoiceDemo } from "../components/HomeDemos";
+import PathField from "../components/PathField";
+import Headline from "../suite/Headline";
 
-const APPS = [
-  { id: "acadence", name: "Acadence", line: "Learn it", text: "Name a topic and get a full course with lessons and a quiz.", to: "/dashboard" },
-  { id: "codevanta", name: "Codevanta", line: "Build it", text: "Solve 75 interview problems, alone or live with a friend.", to: "/open/codevanta" },
-  { id: "voca", name: "Voca AI", line: "Say it", text: "Practise interviews out loud with an interviewer who asks back.", to: "/open/voca" },
-  { id: "resume", name: "Resume Lab", line: "Send it", text: "Match your resume to a job and see exactly what to fix.", to: "/open/resume" },
+const TOPICS = ["Dynamic programming", "Operating systems", "DBMS", "Computer networks", "System design", "OOP"];
+
+const STOPS = [
+  { id: "acadence", name: "Acadence", verb: "Learn the topic", text: "Name any CS topic, or upload your own notes, and get short lessons with a quiz. Flashcards bring it back before you forget it.", to: "/dashboard", link: "Open Acadence", Demo: CourseDemo },
+  { id: "codevanta", name: "Codevanta", verb: "Solve the problems", text: "75 interview problems in 12 topics, in JavaScript, Python, Java, C++ or C. Get a hint when you're stuck, or solve it live with a friend.", to: "/open/codevanta", link: "Open Codevanta", Demo: SearchDemo },
+  { id: "voca", name: "Voca AI", verb: "Practise the interview", text: "Answer out loud. The interviewer asks follow-ups about what you said and tells you what was missing.", to: "/open/voca", link: "Open Voca AI", Demo: VoiceDemo },
+  { id: "resume", name: "Resume Lab", verb: "Fix the resume", text: "Match it to a real job description, then rewrite the lines that undersell you. It never makes up facts.", to: "/open/resume", link: "Open Resume Lab", Demo: ResumeDemo },
+];
+
+const EXTRAS = [
+  ["A plan up to your interview date", "Say when it is and how long you can study. You get tasks for each day across all four apps, and they tick themselves off.", "/dashboard/plan"],
+  ["Courses from your own notes", "Paste them, or add a PDF or a photo of your notebook.", "/dashboard/allcourses?notes=1"],
+  ["A weekly race with friends", "Compare the points you earned this week and finish the same challenge.", "/dashboard/friends"],
+  ["Certificates you can check", "Finish a course and score 70% in its quiz. Anyone can check it with the link.", "/dashboard/progress"],
 ];
 
 const FAQ = [
+  ["Who is this for?", "Students and early-career developers preparing for SDE and other tech roles. It works for semester exams in CS subjects too."],
   ["How do the AI courses work?", "Tell Acadence a topic, a level and how many lessons you want. It writes the lessons and a quiz, and you can start straight away."],
-  ["Can I learn at my own pace?", "Yes. There are no deadlines. Your lessons, points and place in each course are saved."],
-  ["How do points and streaks work?", "A lesson earns 5 points and a finished quiz earns 20. Interviews in Voca AI and solved problems in Codevanta count too. Learn something every day to keep your streak."],
+  ["Can I learn from my own notes?", "Yes. Paste them, or add a PDF or a photo, and Acadence turns them into lessons and a quiz. You can make flashcards from any course too."],
+  ["How do points and streaks work?", "A lesson earns 5 points and a finished quiz earns 20. Interviews in Voca AI and solved problems in Codevanta count too. Study something every day to keep your streak."],
   ["Do I need a separate account for each app?", "No. Sign in to Acadence once, confirm your email, and the other three open already signed in."],
-  ["Is it good for beginners?", "Yes. Pick Beginner when you make a course or start an interview, and move up when it feels easy."],
 ];
 
 export default function Home() {
@@ -28,8 +39,9 @@ export default function Home() {
 
   return (
     <div className="home">
-      <section className="s-wrap home-hero">
-        <h1 className="s-display">What do you want to get&nbsp;good&nbsp;at?</h1>
+      <PathField>
+        <h1 className="s-display"><Headline>The shortest path to your SDE offer</Headline></h1>
+        <p>Learn the topic, solve the problems, practise the interview, fix the resume. One account for all four.</p>
         <form
           className="home-ask"
           onSubmit={(e) => {
@@ -37,39 +49,38 @@ export default function Home() {
             if (topic.trim()) makeCourse(topic.trim());
           }}
         >
-          <input
-            value={topic}
-            onChange={(e) => setTopic(e.target.value)}
-            maxLength={100}
-            aria-label="A topic you want to learn"
-            placeholder="Type a topic, or grab one below"
-          />
-          <button className="s-btn" disabled={!topic.trim()}>Make my course</button>
+          <input value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={100} aria-label="A topic you want to learn" placeholder="What do you need to learn?" />
+          <button className="s-btn" disabled={!topic.trim()}>Make a course</button>
         </form>
-        <TopicPlayground onPick={makeCourse} />
+        <div className="home-topics">{TOPICS.map((name) => <button key={name} type="button" onClick={() => makeCourse(name)}>{name}</button>)}</div>
+      </PathField>
+
+      <section id="about" className="s-wrap route">
+        {STOPS.map(({ id, name, verb, text, to, link, Demo }) => (
+          <article key={id} style={{ "--c": `var(--app-${id})` }}>
+            <span className="route-line" aria-hidden="true" />
+            <div>
+              <h2 className="s-display">{verb}</h2>
+              <p>{text}</p>
+              <Link to={to}>{link}<span className="s-sr"> ({name})</span></Link>
+            </div>
+            <Demo onMake={makeCourse} />
+          </article>
+        ))}
+        <div className="route-end"><span aria-hidden="true" /><h2 className="s-display">Then go and get the offer</h2></div>
       </section>
 
-      <section id="about" className="s-wrap home-apps">
-        <h2 className="s-display">Four apps, one account</h2>
-        <p className="s-muted">Go from learning a skill to getting hired for it.</p>
-        <div className="home-grid s-stagger">
-          {APPS.map((app) => (
-            <a key={app.id} href={app.to} className="home-app" data-tilt="" style={{ "--c": `var(--app-${app.id})` }}
-              onClick={(e) => {
-                e.preventDefault();
-                navigate(app.to);
-              }}
-            >
-              <span className="s-display">{app.line}</span>
-              <strong>{app.name}</strong>
-              <p>{app.text}</p>
-            </a>
+      <section className="s-wrap home-extras">
+        <h2 className="s-display">What keeps you going</h2>
+        <ul>
+          {EXTRAS.map(([title, text, to]) => (
+            <li key={title}><Link to={to}><h3>{title}</h3><p>{text}</p></Link></li>
           ))}
-        </div>
+        </ul>
       </section>
 
       <section id="faq" className="s-wrap home-faq">
-        <h2 className="s-display">Good questions</h2>
+        <h2 className="s-display">Questions</h2>
         <div>
           {FAQ.map(([question, answer]) => (
             <details key={question} name="faq">
@@ -80,12 +91,11 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="s-wrap home-end">
-        <ace-buddy mood="happy" style={{ "--size": "130px" }} aria-hidden="true" />
-        <h2 className="s-display">Start with ten minutes today</h2>
-        <button className="s-btn" onClick={() => navigate(user ? "/dashboard" : "/signup")}>
-          {user ? "Go to my dashboard" : "Create a free account"}
-        </button>
+      <section className="home-end">
+        <div className="s-wrap">
+          <h2 className="s-display"><Headline>Your first step takes ten minutes</Headline></h2>
+          <button className="s-btn" onClick={() => navigate(user ? "/dashboard" : "/signup")}>{user ? "Go to my dashboard" : "Create a free account"}</button>
+        </div>
       </section>
 
       <footer id="contact" className="s-wrap home-footer">

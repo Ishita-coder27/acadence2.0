@@ -2,13 +2,13 @@ import React, { useContext, useState, useEffect } from "react";
 import { AuthContext } from "../context/AuthContext";
 import axios from "axios";
 import API_BASE_URL from "../config";
+import { Link } from "react-router-dom";
+import { useApi } from "../hooks/useApi";
 import {
-  FaClock,
   FaBookOpen,
   FaCertificate,
   FaMedal,
   FaChartLine,
-  FaStar,
   FaSpinner,
 } from "react-icons/fa";
 
@@ -22,6 +22,7 @@ export default function Progress() {
   });
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
+  const { data: certificates } = useApi("/certificates");
 
   useEffect(() => {
     const fetchProgressData = async () => {
@@ -69,7 +70,6 @@ export default function Progress() {
           }
 
           
-          const completedCourses = coursesList.filter(c => c.progress === 100).length;
           
           setStats({
         
@@ -92,39 +92,11 @@ export default function Progress() {
     }
   }, [user, user?.totalPoints]); // Refresh when points change
 
-  const statsDisplay = [
-    {
-      id: 2,
-      title: "Lessons Completed",
-      value: loading ? "..." : stats.completed,
-      icon: <FaBookOpen />,
-      desc: "Chapters finished so far",
-    },
-    {
-      id: 3,
-      title: "Learning Points",
-      value: loading ? "..." : stats.points,
-      icon: <FaStar />,
-      desc: "Points earned",
-    },
-  ];
-
+  const finished = courses.filter((c) => c.progress === 100).length;
   const achievements = [
-    {
-      id: 1,
-      title: "First 10 Lessons",
-      icon: <FaMedal className="text-yellow-400" />,
-    },
-    {
-      id: 2,
-      title: "100 Hours of Learning",
-      icon: <FaMedal className="text-indigo-400" />,
-    },
-    {
-      id: 3,
-      title: "Completed 3 Courses",
-      icon: <FaMedal className="text-green-400" />,
-    },
+    { title: "Finish 10 lessons", now: stats.completed, goal: 10 },
+    { title: "Learn 7 days in a row", now: user?.longestStreak || 0, goal: 7 },
+    { title: "Finish 3 courses", now: finished, goal: 3 },
   ];
 
   return (
@@ -147,28 +119,10 @@ export default function Progress() {
         </div>
       ) : (
         <>
-          {/* StatCards */}
-          <section className="grid md:grid-cols-2 gap-6 mb-12">
-            {statsDisplay.map((stat) => (
-              <div
-                key={stat.id}
-                className="p-6 rounded-2xl shadow-lg flex items-center gap-4 hover:scale-[1.02] transition border"
-                style={{
-                  background: 'var(--gradient-primary)',
-                  borderColor: 'var(--color-border-light)'
-                }}
-              >
-                <div className="p-4 rounded-full text-2xl" style={{ backgroundColor: 'rgba(255,255,255,0.15)' }}>
-                  {stat.icon}
-                </div>
-                <div>
-                  <h3 className="text-xl font-bold" style={{ color: 'var(--color-text-inverse)' }}>{stat.value}</h3>
-                  <p className="text-sm" style={{ color: 'var(--color-text-inverse)', opacity: 0.9 }}>{stat.title}</p>
-                  <p className="text-xs" style={{ color: 'var(--color-text-inverse)', opacity: 0.7 }}>{stat.desc}</p>
-                </div>
-              </div>
-            ))}
-          </section>
+          <dl className="totals">
+            <div><dt>Lessons finished</dt><dd><count-up value={stats.completed} /></dd></div>
+            <div><dt>Points earned</dt><dd><count-up value={stats.points} /></dd></div>
+          </dl>
 
           {/* Course Progress */}
           <section className="mb-12">
@@ -198,41 +152,45 @@ export default function Progress() {
                       <span>{course.completedLessons} / {course.totalLessons} lessons</span>
                       <span>{course.progress}%</span>
                     </div>
-                    <div className="w-full h-3 rounded-full" style={{ backgroundColor: 'var(--color-bg-tertiary)' }}>
-                      <div
-                        className="h-3 rounded-full transition-all duration-500"
-                        style={{ 
-                          background: 'linear-gradient(to right, var(--color-accent), var(--color-primary))',
-                          width: `${course.progress}%` 
-                        }}
-                      />
-                    </div>
+                    <div className="s-meter" aria-hidden="true"><span style={{ width: `${course.progress}%` }} /></div>
                   </div>
                 ))}
               </div>
             )}
           </section>
 
+          {certificates?.length > 0 && (
+            <section className="mb-12">
+              <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
+                <FaCertificate style={{ color: 'var(--s-accent-ink)' }} aria-hidden="true" /> Certificates
+              </h2>
+              <ul className="certificates">
+                {certificates.map(({ code, title, score, issuedAt }) => (
+                  <li key={code}>
+                    <Link to={`/certificate/${code}`}>
+                      <strong>{title}</strong>
+                      <span>{score}% in the quiz, {new Date(issuedAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           {/* Achievements */}
           <section>
             <h2 className="text-2xl font-bold mb-6 flex items-center gap-2" style={{ color: 'var(--color-text-primary)' }}>
               <FaMedal style={{ color: 'var(--color-warning)' }} /> Achievements
             </h2>
-            <div className="grid md:grid-cols-3 gap-6">
-              {achievements.map((ach) => (
-                <div
-                  key={ach.id}
-                  className="p-6 rounded-2xl shadow-lg flex items-center gap-4 border"
-                  style={{
-                    background: 'var(--gradient-primary)',
-                    borderColor: 'var(--color-border-light)'
-                  }}
-                >
-                  <div className="text-3xl">{ach.icon}</div>
-                  <h3 className="font-semibold" style={{ color: 'var(--color-text-inverse)' }}>{ach.title}</h3>
-                </div>
+            <ul className="achievements">
+              {achievements.map(({ title, now, goal }) => (
+                <li key={title} className={now >= goal ? "earned" : ""}>
+                  <FaMedal aria-hidden="true" />
+                  <strong>{title}</strong>
+                  <span>{now >= goal ? "Earned" : `${now} of ${goal}`}</span>
+                </li>
               ))}
-            </div>
+            </ul>
           </section>
         </>
       )}

@@ -1,8 +1,15 @@
 import React, { useState } from "react";
 import { createPortal } from "react-dom";
-import { FaTimes, FaRobot, FaSpinner } from "react-icons/fa";
+import { FaTimes, FaRobot, FaSpinner, FaFileUpload } from "react-icons/fa";
+import { ACCEPT, readNoteFile } from "../lib/noteFile";
 
-export default function GenerateCourseDialog({ isOpen, onClose, onGenerate, isGenerating, suggestion }) {
+const MIN_NOTES = 80;
+const MAX_NOTES = 100_000;
+
+export default function GenerateCourseDialog({ isOpen, onClose, onGenerate, isGenerating, suggestion, fromNotes }) {
+  const [source, setSource] = useState(fromNotes ? "notes" : "topic");
+  const [notes, setNotes] = useState("");
+  const [file, setFile] = useState(null); // { name, file, type } for a PDF or photo
   const [formData, setFormData] = useState({
     topic: suggestion?.title || "",
     difficulty: ["intermediate", "advanced"].includes(suggestion?.difficulty) ? suggestion.difficulty : "beginner",
@@ -19,7 +26,9 @@ export default function GenerateCourseDialog({ isOpen, onClose, onGenerate, isGe
 
   const validate = () => {
     const newErrors = {};
-    if (!formData.topic.trim()) {
+    if (source === "notes") {
+      if (!file && notes.trim().length < MIN_NOTES) newErrors.notes = "Paste a few more lines, or choose a file";
+    } else if (!formData.topic.trim()) {
       newErrors.topic = "Course topic is required";
     } else if (formData.topic.trim().length < 3) {
       newErrors.topic = "Topic must be at least 3 characters";
@@ -36,7 +45,23 @@ export default function GenerateCourseDialog({ isOpen, onClose, onGenerate, isGe
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (validate()) onGenerate(formData);
+    if (!validate()) return;
+    if (source === "topic") onGenerate(formData);
+    else onGenerate({ ...formData, notes: file || { file: notes.trim(), type: "text/plain" } });
+  };
+
+  const chooseFile = async (chosen) => {
+    if (!chosen) return;
+    setErrors({});
+    try {
+      const ready = await readNoteFile(chosen);
+      if (ready.text !== undefined) {
+        setFile(null);
+        setNotes(ready.text.slice(0, MAX_NOTES));
+      } else setFile({ name: chosen.name, ...ready });
+    } catch (error) {
+      setErrors({ notes: error.message });
+    }
   };
 
   if (!isOpen) return null;
@@ -48,7 +73,7 @@ export default function GenerateCourseDialog({ isOpen, onClose, onGenerate, isGe
       style={{ backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)', backgroundColor: 'transparent' }}
     >
       <div
-        className="rounded-2xl shadow-2xl max-w-md w-full p-6 relative animate-scale-in border"
+        className="rounded-2xl shadow-2xl max-w-md w-full max-h-full overflow-y-auto p-6 relative animate-scale-in border"
         style={{
           backgroundColor: "var(--color-bg-elevated)",
           borderColor: "var(--color-border-light)",
@@ -70,17 +95,55 @@ export default function GenerateCourseDialog({ isOpen, onClose, onGenerate, isGe
           <FaRobot className="text-3xl" style={{ color: "var(--s-accent-ink)" }} />
           <div>
             <h2 className="text-2xl font-bold" style={{ color: "var(--color-text-primary)" }}>
-              Generate AI Course
+              Make a course
             </h2>
             <p className="text-sm" style={{ color: "var(--color-text-secondary)" }}>
-              Create a personalized course with AI
+              Lessons and a quiz, made for you
             </p>
           </div>
         </div>
 
+        {isGenerating && (
+          <div className="making" role="status">
+            <suite-loader aria-hidden="true" />
+            <p>{source === "notes" ? "Reading your notes and writing lessons" : "Writing lessons and a quiz"}. This can take half a minute.</p>
+          </div>
+        )}
+
         {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Topic Input */}
+        <form onSubmit={handleSubmit} className="space-y-4" hidden={isGenerating}>
+          <div className="pick-pills" role="group" aria-label="Make the course from">
+            {[["topic", "From a topic"], ["notes", "From my notes"]].map(([id, label]) => (
+              <label key={id}>
+                <input type="radio" name="source" checked={source === id} disabled={isGenerating} onChange={() => { setSource(id); setErrors({}); }} />
+                <span>{label}</span>
+              </label>
+            ))}
+          </div>
+
+          {source === "notes" ? (
+            <div className="notes-input">
+              {file ? (
+                <p className="notes-file"><strong>{file.name}</strong><button type="button" disabled={isGenerating} onClick={() => setFile(null)}>Remove</button></p>
+              ) : (
+                <>
+                  <label>
+                    Paste your notes
+                    <textarea className="field" rows={5} value={notes} maxLength={MAX_NOTES} disabled={isGenerating} onChange={(e) => { setNotes(e.target.value); setErrors({}); }} />
+                  </label>
+                  <label
+                    className="notes-drop"
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={(e) => { e.preventDefault(); chooseFile(e.dataTransfer.files[0]); }}
+                  >
+                    <input type="file" className="sr-only" accept={ACCEPT} disabled={isGenerating} onChange={(e) => { chooseFile(e.target.files[0]); e.target.value = ""; }} />
+                    <FaFileUpload aria-hidden="true" /> Or choose a PDF or a photo, handwriting is fine
+                  </label>
+                </>
+              )}
+              {errors.notes && <p className="study-error" role="alert">{errors.notes}</p>}
+            </div>
+          ) : (
           <div>
             <label
               className="block text-sm font-medium mb-2"
@@ -108,6 +171,7 @@ export default function GenerateCourseDialog({ isOpen, onClose, onGenerate, isGe
               </p>
             )}
           </div>
+          )}
 
           {/* Difficulty Select */}
           <div>
@@ -193,7 +257,7 @@ export default function GenerateCourseDialog({ isOpen, onClose, onGenerate, isGe
               {isGenerating ? (
                 <>
                   <FaSpinner className="animate-spin" />
-                  Generating...
+                  {source === "notes" ? "Reading your notes..." : "Generating..."}
                 </>
               ) : (
                 <>

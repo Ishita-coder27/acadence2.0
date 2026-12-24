@@ -13,6 +13,10 @@ import CourseDetails from "./pages/CourseDetails";
 import Progress from "./pages/Progress";
 import Settings from "./pages/Settings";
 import OpenApp from "./pages/OpenApp";
+import StudyPlan from "./pages/StudyPlan";
+import Flashcards from "./pages/Flashcards";
+import Friends from "./pages/Friends";
+import Certificate from "./pages/Certificate";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 // Forms where the app switcher would sit on top of the buttons
@@ -31,6 +35,7 @@ export default function App() {
         <Route path="/login" element={<AuthForm key="login" mode="login" />} />
         <Route path="/signup" element={<AuthForm key="signup" mode="signup" />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/certificate/:code" element={<Certificate />} />
         <Route path="/open/:app" element={<ProtectedRoute><OpenApp /></ProtectedRoute>} />
 
         {/* ✅ Protected Course Details route (outside dashboard layout for full width) */}
@@ -65,6 +70,9 @@ export default function App() {
           <Route index element={<Dashboard />} />
           <Route path="courses" element={<Courses />} />
           <Route path="allcourses" element={<AllCourses />} />
+          <Route path="plan" element={<StudyPlan />} />
+          <Route path="cards" element={<Flashcards />} />
+          <Route path="friends" element={<Friends />} />
           <Route path="progress" element={<Progress />} />
           <Route path="settings" element={<Settings />} />
         </Route>

@@ -19,6 +19,7 @@ import python1 from "../assets/python1.png";
 import GenerateCourseDialog from "../components/GenerateCourseDialog";
 import { AuthContext } from "../context/AuthContext";
 import API_BASE_URL from "../config";
+import { api, messageOf } from "../lib/api";
 
 export default function Courses() {
   // A course suggested on the dashboard, or a topic sent by Voca AI, opens the
@@ -28,7 +29,8 @@ export default function Courses() {
   const topic = params.get("topic")?.trim().slice(0, 120);
   const suggestion =
     location.state?.suggestion || (topic ? { title: topic, difficulty: params.get("level") } : undefined);
-  const [isDialogOpen, setIsDialogOpen] = useState(Boolean(suggestion));
+  const [fromNotes, setFromNotes] = useState(params.has("notes"));
+  const [isDialogOpen, setIsDialogOpen] = useState(Boolean(suggestion) || fromNotes);
   const [isGenerating, setIsGenerating] = useState(false);
   const { token } = useContext(AuthContext);
   const navigate = useNavigate();
@@ -147,7 +149,28 @@ export default function Courses() {
     },
   ];
 
+  const makeFromNotes = async ({ notes, difficulty, numberOfLessons }) => {
+    setIsGenerating(true);
+    try {
+      const { course } = await api("post", `/generate-course/notes?${new URLSearchParams({ difficulty, numberOfLessons })}`, notes.file, {
+        headers: { "Content-Type": notes.type },
+        transformRequest: [(body) => body], // send the file or text as it is
+      });
+      navigate(`/course/${course._id}`);
+    } catch (error) {
+      toast.error(messageOf(error), { duration: 6000 });
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const openDialog = (notes) => {
+    setFromNotes(notes);
+    setIsDialogOpen(true);
+  };
+
   const handleGenerateCourse = async (formData) => {
+    if (formData.notes) return makeFromNotes(formData);
     setIsGenerating(true);
     console.log("🚀 Starting course generation...");
     console.log("Form data:", formData);
@@ -232,8 +255,7 @@ export default function Courses() {
             }
           );
           
-          console.log("✅ Quick course generated successfully!");
-          toast.success("Course generated successfully!");
+          toast("The AI couldn't write this one, so you got a simple outline. Try again later for full lessons.", { duration: 7000 });
           setIsDialogOpen(false);
           navigate(`/course/${fallbackResponse.data.course._id}`);
           return;
@@ -313,19 +335,10 @@ export default function Courses() {
               Browse from our top-rated courses and start learning
             </p>
           </div>
-          <button
-            onClick={() => setIsDialogOpen(true)}
-            className="mt-4 md:mt-0 px-6 py-3 rounded-lg font-semibold flex items-center gap-2 shadow-md hover:shadow-lg transition-all duration-200"
-            style={{
-              background: 'var(--gradient-primary)',
-              color: 'var(--color-text-inverse)'
-            }}
-            onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-2px)'}
-            onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}
-          >
-            <FaRobot className="text-xl" />
-            Generate AI Course
-          </button>
+          <div className="study-actions mt-4 md:mt-0">
+            <button className="s-btn" onClick={() => openDialog(false)}><FaRobot aria-hidden="true" /> Make a course</button>
+            <button className="s-btn quiet" onClick={() => openDialog(true)}>Use my notes</button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
@@ -389,6 +402,8 @@ export default function Courses() {
 
       {/* Generate Course Dialog */}
       <GenerateCourseDialog
+        key={fromNotes ? "notes" : "topic"}
+        fromNotes={fromNotes}
         isOpen={isDialogOpen}
         suggestion={suggestion}
         onClose={() => setIsDialogOpen(false)}

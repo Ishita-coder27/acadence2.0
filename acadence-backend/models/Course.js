@@ -40,6 +40,12 @@ const courseSchema = new mongoose.Schema({
   completedLessons: {
     type: Number,
     default: 0
+  },
+  // Where the course came from. Outlines and hand-made courses can't earn a certificate.
+  source: {
+    type: String,
+    enum: ['ai', 'notes', 'outline', 'custom'],
+    default: 'ai'
   }
 }, {
   timestamps: true // This adds createdAt and updatedAt automatically

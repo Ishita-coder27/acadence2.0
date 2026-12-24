@@ -35,7 +35,7 @@
   --shadow-md: none;
   --shadow-lg: none;
   --shadow-xl: none;
-  --shadow-2xl: 0 24px 60px rgb(10 5 30 / 0.3);
+  --shadow-2xl: none;
   --gradient-primary: linear-gradient(var(--s-accent), var(--s-accent));
   --gradient-secondary: var(--gradient-primary);
   --gradient-soft: linear-gradient(var(--s-raised), var(--s-raised));
@@ -46,10 +46,11 @@
   --spacing-md: 1rem;
   --spacing-lg: 1.5rem;
   --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1rem;
-  --radius-xl: 1.25rem;
-  --radius-2xl: 1.75rem;
+  --radius-md: var(--s-radius);
+  --radius-lg: var(--s-radius);
+  --radius-xl: var(--s-radius);
+  --radius-2xl: var(--s-radius);
+  --radius-3xl: var(--s-radius);
   --radius-full: 9999px;
   --font-family-sans: var(--s-body);
   --font-family-mono: var(--s-mono);
@@ -417,4 +418,4 @@ html {
   font-style: italic;
 }
 
-h1, h2 { font-family: var(--s-display); letter-spacing: -0.02em; }
+h1, h2, h3 { font-family: var(--s-display); }

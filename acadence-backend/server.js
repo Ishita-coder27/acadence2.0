@@ -12,6 +12,10 @@ import exportRoutes from "./routes/export.js";
 import ssoRoutes from "./routes/sso.js";
 import resumeRoutes from "./routes/resumes.js";
 import activityRoutes from "./routes/activity.js";
+import flashcardRoutes from "./routes/flashcards.js";
+import certificateRoutes from "./routes/certificates.js";
+import planRoutes from "./routes/plan.js";
+import friendRoutes from "./routes/friends.js";
 import { authenticateToken } from "./middleware/auth.js";
 import { aiLimiter } from "./middleware/rateLimit.js";
 import { parseAiJson } from "./utils/parseAiJson.js";
@@ -145,6 +149,10 @@ app.use("/api/export", exportRoutes);
 app.use("/api/sso", ssoRoutes);
 app.use("/api/resumes", resumeRoutes);
 app.use("/api/activity", activityRoutes);
+app.use("/api/flashcards", flashcardRoutes);
+app.use("/api/certificates", certificateRoutes);
+app.use("/api/plan", planRoutes);
+app.use("/api/friends", friendRoutes);
 
 // ✅ AI-Powered Recommendations endpoint
 // Asking the AI again only makes sense once the learner's progress has changed.

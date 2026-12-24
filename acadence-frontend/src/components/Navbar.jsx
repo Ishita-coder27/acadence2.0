@@ -47,8 +47,9 @@ export default function Navbar() {
 
       {token ? (
         <div className="topbar-side">
+          <span className="topbar-streak topbar-points" data-points><count-up value={user?.totalPoints || 0} /><small>points</small></span>
           <span className="topbar-streak" title={`${streak} day learning streak`}>
-            <span className={streak ? "s-flame" : ""}><FaFire aria-hidden="true" /></span> {streak}
+            <span className="streak-icon"><FaFire aria-hidden="true" /></span> {streak}
             <span className="sr-only">day streak</span>
           </span>
           <div className="topbar-menu" ref={menu}>

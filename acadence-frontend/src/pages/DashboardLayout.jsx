@@ -1,10 +1,13 @@
 import { NavLink, Outlet, useLocation } from "react-router-dom";
-import { HiBookOpen, HiChartBar, HiCog, HiOutlineHome, HiSparkles } from "react-icons/hi";
+import { HiBookOpen, HiCalendar, HiChartBar, HiCog, HiCollection, HiOutlineHome, HiSparkles, HiUserGroup } from "react-icons/hi";
 
 const MENU = [
   { to: "/dashboard", label: "Home", icon: HiOutlineHome, end: true },
+  { to: "/dashboard/plan", label: "Study plan", icon: HiCalendar },
   { to: "/dashboard/courses", label: "My courses", icon: HiBookOpen },
   { to: "/dashboard/allcourses", label: "Find courses", icon: HiSparkles },
+  { to: "/dashboard/cards", label: "Flashcards", icon: HiCollection },
+  { to: "/dashboard/friends", label: "Friends", icon: HiUserGroup },
   { to: "/dashboard/progress", label: "Progress", icon: HiChartBar },
   { to: "/dashboard/settings", label: "Settings", icon: HiCog },
 ];

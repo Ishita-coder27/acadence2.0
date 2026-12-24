@@ -2,6 +2,7 @@ import express from 'express';
 import Course from '../models/Course.js';
 import Lesson from '../models/Lesson.js';
 import Quiz from '../models/Quiz.js';
+import Flashcard from '../models/Flashcard.js';
 import { authenticateToken } from '../middleware/auth.js';
 
 const router = express.Router();
@@ -69,7 +70,8 @@ router.post('/', authenticateToken, async (req, res) => {
       userId: userId,
       title,
       topic,
-      description
+      description,
+      source: 'custom'
     });
 
     await course.save();
@@ -91,7 +93,7 @@ router.put('/:id', authenticateToken, async (req, res) => {
 
     const updatedCourse = await Course.findOneAndUpdate(
       { _id: req.params.id, userId: userId },
-      { title, topic, description },
+      { title, topic, description, source: 'custom' },
       { new: true, runValidators: true }
     );
 
@@ -126,6 +128,9 @@ router.delete('/:id', authenticateToken, async (req, res) => {
 
     // Delete all quizzes associated with this course
     await Quiz.deleteMany({ courseId: req.params.id });
+
+    // Its flashcards go too. Certificates stay: they were earned.
+    await Flashcard.deleteMany({ courseId: req.params.id, userId });
 
     res.json({ message: 'Course and associated lessons and quizzes deleted successfully' });
   } catch (error) {

@@ -38,7 +38,7 @@ export default function AuthForm({ mode }) {
 
   return (
     <main className="auth pt-[84px]">
-      <ace-buddy mood={error ? "sad" : loading ? "think" : "idle"} style={{ "--size": "120px" }} aria-hidden="true" />
+      <suite-signal mood={error ? "sad" : loading ? "think" : "idle"} style={{ "--size": "88px" }} aria-hidden="true" />
       <form onSubmit={submit} noValidate>
         <h1 className="s-display">{joining ? "Nice to meet you" : "Welcome back"}</h1>
         {joining && <label>Name<input value={form.name} onChange={set("name")} autoComplete="name" /></label>}

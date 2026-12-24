@@ -1,6 +1,7 @@
 import express from "express";
 import mongoose from "mongoose";
 import Resume, { LIMITS } from "../models/Resume.js";
+import ResumeDraft, { MAX_DRAFT_CHARS } from "../models/ResumeDraft.js";
 import { authenticateApp } from "../middleware/appAuth.js";
 
 const router = express.Router();
@@ -51,6 +52,36 @@ router.get("/", authenticateApp("resume", "voca"), async (req, res) => {
       .select("name overall ats match missing createdAt")
       .sort({ createdAt: -1 });
     res.json(resumes);
+  } catch (error) {
+    serverError(res, error);
+  }
+});
+
+// The builder's draft. These come before "/:id", which would otherwise answer for them.
+router.get("/draft", authenticateApp("resume"), async (req, res) => {
+  try {
+    const saved = await ResumeDraft.findOne({ userId: req.user.userId });
+    res.json({ draft: saved ? JSON.parse(saved.draft) : null });
+  } catch (error) {
+    serverError(res, error);
+  }
+});
+
+router.put("/draft", authenticateApp("resume"), async (req, res) => {
+  try {
+    const { draft, revision } = req.body;
+    if (!draft || typeof draft !== "object" || Array.isArray(draft) || !Number.isSafeInteger(revision)) {
+      return res.status(400).json({ message: "That draft can't be saved" });
+    }
+    const content = JSON.stringify(draft);
+    if (content.length > MAX_DRAFT_CHARS) return res.status(413).json({ message: "That's too long for a resume" });
+
+    const { userId } = req.user;
+    // Making a second one fails on the unique userId: that means a newer save got there first
+    await ResumeDraft.updateOne({ userId, revision: { $lt: revision } }, { draft: content, revision }, { upsert: true }).catch((error) => {
+      if (error.code !== 11000) throw error;
+    });
+    res.json({ message: "Saved" });
   } catch (error) {
     serverError(res, error);
   }

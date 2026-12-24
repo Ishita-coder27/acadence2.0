@@ -1,22 +1,14 @@
+import { cleanOffset, dayNumber } from "./days.js";
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 const EARLY_BIRD_BEFORE_HOUR = 9;
 const EARLY_BIRD_MORNINGS = 3;
-
-// Minutes as returned by the browser's Date#getTimezoneOffset (UTC = local + offset).
-const cleanOffset = (value) => {
-  const n = Number(value);
-  return Number.isFinite(n) && Math.abs(n) <= 14 * 60 ? Math.trunc(n) : 0;
-};
-
-/** Number of the calendar day in the learner's own timezone. */
-const dayNumber = (date, offset) =>
-  Math.floor((new Date(date).getTime() - offset * 60000) / DAY_MS);
 
 /**
  * Records learning activity for today (in the learner's timezone), awards
  * points and keeps the streak and Early Bird badge up to date. Caller saves.
  */
-export function recordActivity(user, { points = 0, lessons = 0, tzOffset, now = new Date() }) {
+export function recordActivity(user, { points = 0, lessons = 0, cards = 0, tzOffset, now = new Date() }) {
   const offset = cleanOffset(tzOffset);
   const today = dayNumber(now, offset);
   const localMidnight = new Date(today * DAY_MS + offset * 60000);
@@ -37,6 +29,7 @@ export function recordActivity(user, { points = 0, lessons = 0, tzOffset, now = 
 
   entry.lessonsCompleted = Math.max(0, (entry.lessonsCompleted || 0) + lessons);
   entry.points = Math.max(0, (entry.points || 0) + points);
+  entry.cardsReviewed = (entry.cardsReviewed || 0) + cards;
 
   const localHour = new Date(new Date(now).getTime() - offset * 60000).getUTCHours();
   if (lessons > 0 && localHour >= 4 && localHour < EARLY_BIRD_BEFORE_HOUR) entry.early = true;
@@ -63,4 +56,11 @@ export function liveStreak(user, tzOffset, now = new Date()) {
   const offset = cleanOffset(tzOffset);
   const gap = dayNumber(now, offset) - dayNumber(user.lastActivityDate, offset);
   return gap <= 1 ? user.currentStreak : 0;
+}
+
+/** Today's entry in the learner's log, if they have done anything yet. */
+export function todaysActivity(user, tzOffset, now = new Date()) {
+  const offset = cleanOffset(tzOffset);
+  const today = dayNumber(now, offset);
+  return user.activityLog.find((log) => dayNumber(log.date, offset) === today);
 }

@@ -79,7 +79,6 @@ export default function ForgotPassword() {
   return (
     <div
       className="min-h-screen flex items-center justify-center px-4 py-8"
-      style={{ backgroundColor: "var(--color-bg-secondary)" }}
     >
       <div
         className="w-full max-w-md rounded-2xl shadow-2xl p-8 border"

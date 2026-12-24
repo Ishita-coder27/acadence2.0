@@ -56,6 +56,10 @@ const userSchema = new mongoose.Schema({
       type: Number,
       default: 0
     },
+    cardsReviewed: {
+      type: Number,
+      default: 0
+    },
     early: {
       type: Boolean,
       default: false
@@ -75,7 +79,9 @@ const userSchema = new mongoose.Schema({
   },
   lastActivityDate: {
     type: Date
-  }
+  },
+  // What a learner gives to friends so they can send a request
+  friendCode: { type: String, unique: true, sparse: true }
 }, {
   timestamps: true // This adds createdAt and updatedAt automatically
 });

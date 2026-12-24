@@ -6,13 +6,15 @@ import axios from "axios";
 import API_BASE_URL from "../config";
 import ChatbotFloating from "../components/ChatbotFloating";
 import { AuthContext } from "../context/AuthContext";
-import CalendarCurrent from "../components/CalendarCurrent";
+import ActivityGrid from "../components/ActivityGrid";
+import Headline from "../suite/Headline";
 import { celebrate } from "../suite/suite";
 import Recommendations from "../components/Recommendations";
+import TodayCard from "../components/TodayCard";
 import { thisWeek } from "../lib/week";
 
 // ✅ Import Icons
-import { FaStar, FaClock, FaBookOpen, FaCheckCircle, FaTrophy, FaFire, FaSyncAlt } from "react-icons/fa";
+import { FaStar, FaBookOpen } from "react-icons/fa";
 
 const APPS = [
   { id: "codevanta", title: "Codevanta", text: "75 interview problems, solo or live with a friend", action: "Solve one" },
@@ -242,16 +244,6 @@ export default function Dashboard() {
     return () => clearInterval(timer);
   }, [progress]);
 
-  // Calculate current learning streak
-  const calculateStreak = () => {
-    return streakData.current || 0;
-  };
-
-  // Calculate longest streak
-  const calculateLongestStreak = () => {
-    return streakData.longest || 0;
-  };
-
   // Get motivational message based on streak
   const getStreakMessage = (streak) => {
     if (streak === 0) return "Start your learning journey today!";
@@ -260,71 +252,6 @@ export default function Dashboard() {
     if (streak < 14) return "Amazing consistency!";
     if (streak < 30) return "Unstoppable! Keep going!";
     return "Legendary streak!";
-  };
-
-  // Render calendar heatmap for last 30 days
-  const renderCalendarHeatmap = () => {
-    const days = [];
-    const today = new Date();
-    
-    // Create a map of activity by date
-    const activityMap = {};
-    if (streakData.activityLog) {
-      streakData.activityLog.forEach(log => {
-        const date = new Date(log.date);
-        date.setHours(0, 0, 0, 0);
-        const dateKey = date.getTime();
-        activityMap[dateKey] = log.lessonsCompleted || 0;
-      });
-    }
-    
-    // Generate calendar for last 30 days
-    for (let i = 29; i >= 0; i--) {
-      const date = new Date(today);
-      date.setDate(date.getDate() - i);
-      date.setHours(0, 0, 0, 0);
-      
-      const dateKey = date.getTime();
-      const lessonsCompleted = activityMap[dateKey] || 0;
-      
-      // Determine activity level (0-3)
-      let activity = 0;
-      if (lessonsCompleted >= 5) activity = 3; // High activity
-      else if (lessonsCompleted >= 3) activity = 2; // Medium activity
-      else if (lessonsCompleted >= 1) activity = 1; // Low activity
-      else activity = 0; // No activity
-      
-      // More subtle orange tones
-      const intensity = activity === 0 ? 'var(--color-bg-tertiary)' :
-                       activity === 1 ? 'rgba(251, 146, 60, 0.25)' :
-                       activity === 2 ? 'rgba(249, 115, 22, 0.5)' :
-                       '#F97316';
-      
-      const isToday = i === 0;
-      const dayNumber = date.getDate();
-      
-      days.push(
-        <div
-          key={i}
-          className={`relative flex items-center justify-center rounded transition-all hover:scale-110 hover:shadow-md ${isToday ? 'ring-1 ring-orange-400' : ''}`}
-          style={{ 
-            backgroundColor: intensity,
-            width: '28px',
-            height: '28px',
-          }}
-          title={`${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} - ${lessonsCompleted} ${lessonsCompleted === 1 ? 'lesson' : 'lessons'}`}
-        >
-          <span className="text-xs font-medium" style={{ 
-            color: activity > 0 ? 'white' : 'var(--color-text-tertiary)',
-            fontSize: '10px'
-          }}>
-            {dayNumber}
-          </span>
-        </div>
-      );
-    }
-    
-    return days;
   };
 
   // Refresh stats every time the dashboard becomes visible
@@ -359,12 +286,14 @@ export default function Dashboard() {
   return (
     <div className="p-6 relative">
       <header className="dash-hello">
-        <ace-buddy mood={streakData.current > 0 ? "happy" : "idle"} style={{ "--size": "112px" }} aria-hidden="true" />
+        <suite-signal mood={streakData.current > 0 ? "happy" : "idle"} style={{ "--size": "112px" }} aria-hidden="true" />
         <div>
-          <h1 className="s-display">Hi {user?.name?.split(" ")[0] || "there"}, {streakData.current > 0 ? "you're on a roll" : "ready to start?"}</h1>
+          <h1 className="s-display"><Headline>{`Hi ${user?.name?.split(" ")[0] || "there"}, ${streakData.current > 0 ? "you're on a roll" : "ready to start?"}`}</Headline></h1>
           <p>{getStreakMessage(streakData.current)}</p>
         </div>
       </header>
+
+      <TodayCard />
 
       {/* Stats Section */}
       <section className="grid grid-cols-2 gap-5 mb-8">
@@ -410,7 +339,7 @@ export default function Dashboard() {
 
       <section className="dash-apps s-stagger" aria-label="Your apps">
         {APPS.map(({ id, title, text, action }) => (
-          <Link key={id} to={`/open/${id}`} className="dash-app" data-tilt="" style={{ "--c": `var(--app-${id})` }}>
+          <Link key={id} to={`/open/${id}`} className="dash-app s-trace" style={{ "--c": `var(--app-${id})` }}>
             <span className="s-display">{title}</span>
             <span>{text}</span>
             <span>{action}</span>
@@ -418,290 +347,64 @@ export default function Dashboard() {
         ))}
       </section>
 
-      {/* Panels */}
-      <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Column: Quick Course Access + Learning Goals + Badges */}
-        <div className="lg:col-span-1 space-y-6">
-          {/* 1. Quick Course Access */}
-          <div className="rounded-2xl shadow-custom-xl p-6 bg-elevated border border-light">
-            <h3 className="text-primary text-xl font-semibold mb-4 flex items-center gap-2">
-              Continue learning
-            </h3>
-            
-            {recentCourses.length === 0 ? (
-              <div className="text-center py-6">
-                <FaBookOpen className="text-5xl mx-auto mb-3" style={{ color: 'var(--color-text-tertiary)' }} />
-                <p className="text-sm mb-4" style={{ color: 'var(--color-text-secondary)' }}>
-                  No courses yet. Start your first course!
-                </p>
-                <button
-                  onClick={() => navigate('/dashboard/allcourses')}
-                  className="px-4 py-2 rounded-lg font-semibold text-sm transition-all"
-                  style={{
-                    background: 'var(--gradient-primary)',
-                    color: 'var(--color-text-inverse)'
-                  }}
-                >
-                  Browse Courses
-                </button>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {recentCourses.slice(0, 2).map((course, idx) => (
-                  <div 
-                    key={course._id || idx}
-                    className="p-4 rounded-xl border transition-all hover:scale-[1.02] hover:shadow-lg cursor-pointer"
-                    style={{ 
-                      backgroundColor: 'var(--color-bg-tertiary)',
-                      borderColor: 'var(--color-border-light)'
-                    }}
-                    onClick={() => navigate(`/course/${course._id}`)}
-                  >
-                    <div className="flex items-start gap-3 mb-3">
-                      <div className="w-12 h-12 rounded-lg flex items-center justify-center text-xl flex-shrink-0" 
-                        style={{ background: 'var(--s-accent)' }}>
-                        <FaBookOpen className="text-[var(--s-on-accent)]" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h4 className="text-sm font-semibold mb-1 line-clamp-2" style={{ color: 'var(--color-text-primary)' }}>
-                          {course.title}
-                        </h4>
-                        <p className="text-xs" style={{ color: 'var(--color-text-tertiary)' }}>
-                          {course.completedLessons || 0} / {course.totalLessons || 0} lessons completed
-                        </p>
-                      </div>
-                    </div>
-                    <div className="w-full bg-[var(--s-raised)] rounded-full h-2">
-                      <div 
-                        className="h-2 rounded-full transition-all" 
-                        style={{ 
-                          width: `${course.totalLessons > 0 ? ((course.completedLessons || 0) / course.totalLessons) * 100 : 0}%`,
-                          background: 'var(--s-accent)'
-                        }}
-                      ></div>
-                    </div>
-                  </div>
-                ))}
-                
-                {recentCourses.length > 2 && (
-                  <button
-                    onClick={() => navigate('/dashboard/allcourses')}
-                    className="w-full py-2 rounded-lg text-sm font-medium transition-all"
-                    style={{
-                      backgroundColor: 'var(--color-bg-tertiary)',
-                      color: 'var(--s-accent-ink)',
-                      border: '1px solid var(--color-border-light)'
-                    }}
-                  >
-                    View All Courses
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
+      <div className="dash-panels">
+        <section>
+          <h2>Your last months</h2>
+          <ActivityGrid activityLog={streakData.activityLog} />
+          <p className="dash-best">{streakData.current} day streak. Your best is {streakData.longest}.</p>
+        </section>
 
-          {/* 2. Learning Goals Widget */}
-          <div className="rounded-2xl shadow-custom-xl p-6 bg-elevated border border-light">
-            <h3 className="text-primary text-xl font-semibold mb-4 flex items-center gap-2">
-              Weekly goals
-            </h3>
-            
-            <div className="space-y-4">
-              {/* Goal 1: Complete Lessons */}
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm font-medium" style={{ color: 'var(--color-text-primary)' }}>
-                    Complete 5 lessons
-                  </span>
-                  <span className="text-xs font-bold" style={{ color: 'var(--s-accent-ink)' }}>
-                    {Math.min(week.lessons, 5)}/5
-                  </span>
-                </div>
-                <div className="w-full bg-[var(--s-raised)] rounded-full h-2">
-                  <div 
-                    className="h-2 rounded-full transition-all" 
-                    style={{ 
-                      width: `${Math.min((week.lessons / 5) * 100, 100)}%`,
-                      background: 'var(--s-accent)'
-                    }}
-                  ></div>
-                </div>
-              </div>
+        <section>
+          <h2>This week</h2>
+          <ul className="goals">
+            {[["Finish 5 lessons", week.lessons, 5], ["Earn 100 points", week.points, 100], ["Study 7 days in a row", streakData.current, 7]].map(([goal, now, target]) => (
+              <li key={goal}>
+                <span>{goal}</span>
+                <span>{Math.min(now, target)}/{target}</span>
+                <span className="s-meter" aria-hidden="true"><span style={{ width: `${Math.min(1, now / target) * 100}%` }} /></span>
+              </li>
+            ))}
+          </ul>
+        </section>
 
-              {/* Goal 2: Earn Points */}
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm font-medium" style={{ color: 'var(--color-text-primary)' }}>
-                    Earn 100 points
-                  </span>
-                  <span className="text-xs font-bold" style={{ color: 'var(--color-warning)' }}>
-                    {Math.min(week.points, 100)}/100
-                  </span>
-                </div>
-                <div className="w-full bg-[var(--s-raised)] rounded-full h-2">
-                  <div 
-                    className="h-2 rounded-full transition-all" 
-                    style={{ 
-                      width: `${Math.min((week.points / 100) * 100, 100)}%`,
-                      background: 'var(--s-accent)'
-                    }}
-                  ></div>
-                </div>
-              </div>
+        <section>
+          <h2>Continue learning</h2>
+          {recentCourses.length === 0 ? (
+            <p className="s-muted">No courses yet. <Link to="/dashboard/allcourses">Make your first course</Link></p>
+          ) : (
+            <ul className="course-links">
+              {recentCourses.slice(0, 4).map(({ _id, title, completedLessons = 0, totalLessons = 0 }) => (
+                <li key={_id}>
+                  <Link to={`/course/${_id}`}>
+                    <strong>{title}</strong>
+                    <span>{completedLessons} of {totalLessons} lessons</span>
+                    <span className="s-meter" aria-hidden="true"><span style={{ width: `${totalLessons ? (completedLessons / totalLessons) * 100 : 0}%` }} /></span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
-              {/* Goal 3: Maintain Streak */}
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm font-medium" style={{ color: 'var(--color-text-primary)' }}>
-                    7-day streak
-                  </span>
-                  <span className="text-xs font-bold" style={{ color: '#F97316' }}>
-                    {Math.min(calculateStreak(), 7)}/7
-                  </span>
-                </div>
-                <div className="w-full bg-[var(--s-raised)] rounded-full h-2">
-                  <div 
-                    className="h-2 rounded-full transition-all" 
-                    style={{ 
-                      width: `${Math.min((calculateStreak() / 7) * 100, 100)}%`,
-                      background: 'var(--s-accent)'
-                    }}
-                  ></div>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-4 p-3 rounded-lg text-center" style={{ backgroundColor: 'var(--color-bg-tertiary)' }}>
-              <p className="text-xs font-semibold flex items-center justify-center gap-2" style={{ color: 'var(--color-text-secondary)' }}>
-                <FaFire /> Keep going! You're making great progress!
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Right Column: Learning Streak Tracker */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Learning Streak Card */}
-          <div className="rounded-2xl shadow-custom-xl p-3 bg-elevated border border-light h-fit">
-            <h3 className="text-primary text-xl font-semibold mb-3">
-              Learning streak
-            </h3>
-            
-            {/* Current Streak Display */}
-            <div className="dash-streak">
-              <span className={streakData.current ? "s-flame" : ""}><FaFire aria-hidden="true" /></span>
-              <strong className="s-display"><count-up value={calculateStreak()} /></strong>
-              <span>day streak. Your best is {calculateLongestStreak()}.</span>
-            </div>
-
-            {/* Modern Calendar Component */}
-        <div 
-          className="mt-1.5 p-2 rounded-xl border" 
-          style={{ 
-            backgroundColor: 'var(--color-bg-secondary)',
-            borderColor: 'var(--color-border-light)'
-          }}
-        >
-  <h4 
-    className="text-[9px] font-semibold mb-1 uppercase tracking-wide text-center"
-    style={{ color: 'var(--color-text-tertiary)' }}
-  >
-    Activity Calendar
-  </h4>
-  <div className="flex justify-center">
-    <CalendarCurrent activityLog={streakData.activityLog} />
-  </div>
-</div>
-</div>
-
-          {/* Achievement Badges */}
-          <div className="rounded-2xl shadow-custom-xl p-4 bg-elevated border border-light">
-            <h3 className="text-primary text-xl font-semibold mb-4 flex items-center gap-2">
-              Achievements
-            </h3>
-            
-            <div className="grid grid-cols-3 gap-3">
-              {/* Badge 1: First Course */}
-              <div className="text-center">
-                <div className={`w-14 h-14 mx-auto rounded-full flex items-center justify-center text-xl mb-1.5 transition-all ${
-                  recentCourses.length > 0 ? 'bg-gradient-to-br from-blue-500 to-blue-700 shadow-lg' : 'bg-[var(--s-raised)] opacity-40'
-                }`}>
-                  <FaBookOpen className="text-white" />
-                </div>
-                <p className="text-[13px] font-medium" style={{ color: recentCourses.length > 0 ? 'var(--color-text-primary)' : 'var(--color-text-tertiary)' }}>
-                  First Course
-                </p>
-              </div>
-
-              {/* Badge 2: Week Streak */}
-              <div className="text-center">
-                <div className={`w-14 h-14 mx-auto rounded-full flex items-center justify-center text-xl mb-1.5 transition-all ${
-                  calculateStreak() >= 7 ? 'bg-gradient-to-br from-orange-500 to-red-600 shadow-lg' : 'bg-[var(--s-raised)] opacity-40'
-                }`}>
-                  <FaFire className="text-white" />
-                </div>
-                <p className="text-[13px] font-medium" style={{ color: calculateStreak() >= 7 ? 'var(--color-text-primary)' : 'var(--color-text-tertiary)' }}>
-                  Week Streak
-                </p>
-              </div>
-
-              {/* Badge 3: Quiz Master */}
-              <div className="text-center">
-                <div className={`w-14 h-14 mx-auto rounded-full flex items-center justify-center text-xl mb-1.5 transition-all ${
-                  (user?.totalPoints || 0) >= 100 ? 'bg-gradient-to-br from-green-500 to-emerald-700 shadow-lg' : 'bg-[var(--s-raised)] opacity-40'
-                }`}>
-                  <FaStar className="text-white" />
-                </div>
-                <p className="text-[13px] font-medium" style={{ color: (user?.totalPoints || 0) >= 100 ? 'var(--color-text-primary)' : 'var(--color-text-tertiary)' }}>
-                  Quiz Master
-                </p>
-              </div>
-
-              {/* Badge 4: 10 Lessons */}
-              <div className="text-center">
-                <div className={`w-14 h-14 mx-auto rounded-full flex items-center justify-center text-xl mb-1.5 transition-all ${
-                  stats.completed >= 10 ? 'bg-gradient-to-br from-green-500 to-emerald-600 shadow-lg' : 'bg-[var(--s-raised)] opacity-40'
-                }`}>
-                  <FaBookOpen className="text-white" />
-                </div>
-                <p className="text-[13px] font-medium" style={{ color: stats.completed >= 10 ? 'var(--color-text-primary)' : 'var(--color-text-tertiary)' }}>
-                  10 Lessons
-                </p>
-              </div>
-
-              {/* Badge 5: Early Bird */}
-              <div className="text-center">
-                <div className={`w-14 h-14 mx-auto rounded-full flex items-center justify-center text-xl mb-1.5 transition-all ${
-                  badges.earlyBird ? 'bg-gradient-to-br from-yellow-500 to-orange-600 shadow-lg' : 'bg-[var(--s-raised)] opacity-40'
-                }`}>
-                  <FaClock className="text-white" />
-                </div>
-                <p className="text-[13px] font-medium" title="Complete lessons before 9 am on 3 days" style={{ color: badges.earlyBird ? 'var(--color-text-primary)' : 'var(--color-text-tertiary)' }}>
-                  Early Bird
-                </p>
-              </div>
-
-              {/* Badge 6: Perfectionist */}
-              <div className="text-center">
-                <div className={`w-14 h-14 mx-auto rounded-full flex items-center justify-center text-xl mb-1.5 transition-all ${
-                  badges.perfectionist ? 'bg-gradient-to-br from-purple-500 to-indigo-700 shadow-lg' : 'bg-[var(--s-raised)] opacity-40'
-                }`}>
-                  <FaCheckCircle className="text-white" />
-                </div>
-                <p className="text-[13px] font-medium" title="Score 100% on a quiz" style={{ color: badges.perfectionist ? 'var(--color-text-primary)' : 'var(--color-text-tertiary)' }}>
-                  Perfectionist
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-3 p-2 rounded-lg text-center" style={{ backgroundColor: 'var(--color-bg-tertiary)' }}>
-              <p className="text-[13px] font-semibold flex items-center justify-center gap-2" style={{ color: 'var(--color-text-secondary)' }}>
-                <FaTrophy /> Unlock badges by completing goals!
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
+        <section>
+          <h2>Badges</h2>
+          <ul className="badge-list">
+            {[
+              ["First course", "Make a course", recentCourses.length > 0],
+              ["Week streak", "Study 7 days in a row", streakData.longest >= 7],
+              ["Ten lessons", "Finish 10 lessons", stats.completed >= 10],
+              ["Century", "Earn 100 points", stats.points >= 100],
+              ["Early bird", "Finish lessons before 9 am on 3 days", badges.earlyBird],
+              ["Perfectionist", "Score 100% in a quiz", badges.perfectionist],
+            ].map(([name, how, earned], i) => (
+              <li key={name} className={earned ? "earned" : ""} style={{ "--i": i }}>
+                <strong>{name}</strong>
+                <span>{earned ? "Earned" : how}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
 
       {(recsLoading || recs.length > 0) && (
         <section className="mt-6 rounded-2xl shadow-custom-xl p-6 bg-elevated border border-light">

@@ -24,7 +24,7 @@ router.get('/course/:courseId', authenticateToken, async (req, res) => {
     }
 
     const lessons = await Lesson.find({ courseId: req.params.courseId })
-      .sort({ createdAt: 1 });
+      .sort({ order: 1, createdAt: 1 });
 
     // Add completion status for current user
     const lessonsWithUserStatus = lessons.map(lesson => {
@@ -88,13 +88,15 @@ router.post('/', authenticateToken, async (req, res) => {
       courseId,
       title,
       content,
-      points: points || 10
+      points: points || 10,
+      order: course.totalLessons + 1
     });
 
     await lesson.save();
 
     // Update the total lessons count in the course
     course.totalLessons += 1;
+    course.source = 'custom';
     await course.save();
 
     res.status(201).json({
@@ -132,6 +134,9 @@ router.put('/:id', authenticateToken, async (req, res) => {
       { title, content, points, completed },
       { new: true, runValidators: true }
     );
+
+    // A course the learner rewrote no longer earns a certificate
+    if (title !== undefined || content !== undefined) await Course.updateOne({ _id: course._id }, { source: 'custom' });
 
     // If lesson is marked as completed and it wasn't completed before, update completed lessons count
     if (completed && !lesson.completed) {
@@ -175,6 +180,7 @@ router.delete('/:id', authenticateToken, async (req, res) => {
 
     // Update the total lessons count in the course
     course.totalLessons = Math.max(0, (course.totalLessons || 0) - 1);
+    course.source = 'custom';
     
     // If the lesson was completed, also decrease the completed lessons count
     if (lesson.completed) {
