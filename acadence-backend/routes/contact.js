@@ -1,12 +1,14 @@
 // routes/contact.js
 import express from 'express';
+import { authenticateToken, requireAdmin } from '../middleware/auth.js';
+import { authLimiter } from '../middleware/rateLimit.js';
 const router = express.Router();
 
 // In-memory storage for contact messages (you can replace with database later)
 const contactMessages = [];
 
 // POST /api/contact - Submit a contact form
-router.post('/', async (req, res) => {
+router.post('/', authLimiter, async (req, res) => {
   try {
     const { name, email, query } = req.body;
 
@@ -61,8 +63,8 @@ router.post('/', async (req, res) => {
   }
 });
 
-// GET /api/contact - Get all contact messages (admin only - you can add auth middleware)
-router.get('/', (req, res) => {
+// GET /api/contact - Get all contact messages (admins only)
+router.get('/', authenticateToken, requireAdmin, (req, res) => {
   try {
     res.status(200).json({
       success: true,

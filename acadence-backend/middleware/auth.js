@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken';
+import User from '../models/User.js';
 
 const authenticateToken = (req, res, next) => {
   const authHeader = req.headers['authorization'];
@@ -9,22 +10,30 @@ const authenticateToken = (req, res, next) => {
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'fallback_secret_key');
-    req.user = decoded;
-    
-    // Normalize user id field (handle both 'id' and 'userId')
-    if (decoded.userId && !decoded.id) {
-      req.user.id = decoded.userId;
-    } else if (decoded.id && !decoded.userId) {
-      req.user.userId = decoded.id;
-    }
-    
-    console.log("✅ Token validated. User ID:", req.user.id || req.user.userId);
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    // Older tokens carry 'id', newer ones 'userId': expose both.
+    const id = decoded.userId || decoded.id;
+    req.user = { ...decoded, id, userId: id };
     next();
-  } catch (error) {
-    console.error("❌ Token validation failed:", error.message);
-    return res.status(403).json({ message: 'Invalid or expired token' });
+  } catch {
+    return res.status(401).json({ message: 'Your session has expired. Please log in again.' });
   }
 };
 
-export { authenticateToken };
+// Admins are listed by email in ADMIN_EMAILS (comma separated). With none set,
+// admin routes are closed to everyone.
+const requireAdmin = async (req, res, next) => {
+  try {
+    const admins = (process.env.ADMIN_EMAILS || '')
+      .split(',')
+      .map((e) => e.trim().toLowerCase())
+      .filter(Boolean);
+    const user = await User.findById(req.user.userId);
+    if (user?.emailVerified && admins.includes(user.email)) return next();
+    res.status(403).json({ message: 'Admins only' });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+export { authenticateToken, requireAdmin };

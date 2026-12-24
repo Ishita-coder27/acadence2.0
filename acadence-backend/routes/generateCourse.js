@@ -4,6 +4,9 @@ import Course from "../models/Course.js";
 import Lesson from "../models/Lesson.js";
 import Quiz from "../models/Quiz.js";
 import { authenticateToken } from "../middleware/auth.js";
+import { aiLimiter } from "../middleware/rateLimit.js";
+import { hideAnswers } from "./quizzes.js";
+import { parseAiJson } from "../utils/parseAiJson.js";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -79,7 +82,7 @@ Generate now. Return ONLY the JSON object. Be concise but educational.`;
 };
 
 // POST /api/generate-course - Generate a new course using Gemini AI
-router.post("/", authenticateToken, async (req, res) => {
+router.post("/", authenticateToken, aiLimiter, async (req, res) => {
   const separator = "\n" + "=".repeat(80);
   console.log(separator);
   console.log(" GENERATE COURSE REQUEST RECEIVED");
@@ -133,47 +136,14 @@ router.post("/", authenticateToken, async (req, res) => {
     const prompt = createCoursePrompt(topic, difficulty, numberOfLessons);
     
     let result;
-    const maxRetries = 3;
-    let retryCount = 0;
     let lastError;
-    
-    while (retryCount < maxRetries) {
-      try {
-        console.log(`🔄 Attempt ${retryCount + 1} of ${maxRetries}...`);
-        result = await model.generateContent(prompt);
-        console.log("✅ Gemini API response received");
-        break; // Success! Exit the retry loop
-      } catch (geminiError) {
-        lastError = geminiError;
-        retryCount++;
-        
-        // Check if it's a 503 (overloaded) or rate limit error
-        const isOverloaded = geminiError.message?.includes('503') || 
-                            geminiError.message?.includes('overloaded') ||
-                            geminiError.message?.includes('Service Unavailable');
-        
-        const isRateLimit = geminiError.message?.includes('429') || 
-                           geminiError.message?.includes('rate limit');
-        
-        console.error(`❌ Gemini API Error (Attempt ${retryCount}/${maxRetries}):`, geminiError.message);
-        
-        if ((isOverloaded || isRateLimit) && retryCount < maxRetries) {
-          // Exponential backoff: 2s, 4s, 8s
-          const waitTime = Math.pow(2, retryCount) * 1000;
-          console.log(`⏳ Model is overloaded. Waiting ${waitTime/1000} seconds before retry...`);
-          logToFile(`⏳ Retry ${retryCount}: Waiting ${waitTime/1000}s due to ${isOverloaded ? '503' : '429'} error`);
-          await new Promise(resolve => setTimeout(resolve, waitTime));
-        } else if (retryCount >= maxRetries) {
-          console.error("❌ Max retries reached. Giving up.");
-          logToFile("❌ Max retries reached");
-        } else {
-          // For other errors, don't retry
-          break;
-        }
-      }
+    try {
+      result = await model.generateContent(prompt); // retries by itself when Gemini is busy
+    } catch (error) {
+      lastError = error;
+      logToFile("❌ Gemini error: " + error.message);
     }
-    
-    // If we exhausted all retries, return error
+
     if (!result) {
       console.error("❌ Failed after all retries:", lastError.message);
       return res.status(503).json({ 
@@ -196,73 +166,7 @@ router.post("/", authenticateToken, async (req, res) => {
     // Parse JSON response
     let courseData;
     try {
-      // More aggressive cleaning of markdown and extra text
-      let cleanedResponse = responseText.trim();
-      
-      // Remove markdown code blocks
-      cleanedResponse = cleanedResponse.replace(/```json\s*/gi, "");
-      cleanedResponse = cleanedResponse.replace(/```\s*/g, "");
-      
-      // Find the first { and extract a balanced JSON substring (handles nested braces)
-      const firstBrace = cleanedResponse.indexOf('{');
-      if (firstBrace === -1) {
-        throw new Error("No valid JSON found in response");
-      }
-
-      // Extract balanced JSON by scanning for matching closing brace
-      let braceCount = 0;
-      let endIndex = -1;
-      for (let i = firstBrace; i < cleanedResponse.length; i++) {
-        const ch = cleanedResponse[i];
-        if (ch === '{') braceCount++;
-        else if (ch === '}') braceCount--;
-
-        if (braceCount === 0) {
-          endIndex = i;
-          break;
-        }
-      }
-
-      if (endIndex === -1) {
-        // Couldn't find matching brace - fallback to last '}'
-        const lastBrace = cleanedResponse.lastIndexOf('}');
-        if (lastBrace === -1) throw new Error('No valid JSON end found');
-        endIndex = lastBrace;
-      }
-
-      cleanedResponse = cleanedResponse.substring(firstBrace, endIndex + 1);
-      
-      // Sanitize common issues: smart quotes and trailing commas
-      cleanedResponse = cleanedResponse
-        .replace(/[\u2018\u2019]/g, "'")
-        .replace(/[\u201C\u201D]/g, '"')
-        // remove trailing commas before } or ]
-        .replace(/,\s*}/g, '}')
-        .replace(/,\s*]/g, ']');
-
-      console.log("🧹 Cleaned response length:", cleanedResponse.length);
-      console.log("🧹 First 300 chars:", cleanedResponse.substring(0, 300));
-      
-      logToFile("Cleaned response length: " + cleanedResponse.length);
-      
-      // Try JSON.parse; if it fails, attempt a couple more tolerant fixes
-      try {
-        courseData = JSON.parse(cleanedResponse);
-      } catch (e) {
-        // Second attempt: replace unescaped line breaks inside strings with \n
-        const attempt2 = cleanedResponse.replace(/\r\n|\r|\n/g, '\\n');
-
-        // Third attempt: ensure double quotes are used consistently for values in the form "key": 'value'
-        const attempt3 = attempt2.replace(/"\s*:\s*'([^']*)'/g, ': "$1"');
-
-        try {
-          courseData = JSON.parse(attempt3);
-        } catch (e2) {
-          // If still failing, throw original parse error to outer catch
-          throw e2;
-        }
-      }
-      console.log("✅ JSON parsed successfully");
+      courseData = parseAiJson(responseText);
       logToFile("✅ JSON parsed successfully");
     } catch (parseError) {
       console.error("❌ Failed to parse Gemini response");
@@ -383,7 +287,7 @@ router.post("/", authenticateToken, async (req, res) => {
         quizId: quiz._id,
       },
       lessons: savedLessons,
-      quiz,
+      quiz: hideAnswers(quiz),
     });
   } catch (error) {
     console.error("❌ Error generating course:", error);
@@ -404,7 +308,7 @@ router.post("/", authenticateToken, async (req, res) => {
 });
 
 // POST /api/generate-course/preview - Preview course without saving
-router.post("/preview", authenticateToken, async (req, res) => {
+router.post("/preview", authenticateToken, aiLimiter, async (req, res) => {
   try {
     const { topic, difficulty = "beginner", numberOfLessons = 5 } = req.body;
 
@@ -421,36 +325,7 @@ router.post("/preview", authenticateToken, async (req, res) => {
 
     let courseData;
     try {
-      let cleanedResponse = responseText
-        .replace(/```json\s*/g, "")
-        .replace(/```\s*/g, "")
-        .trim();
-
-      const firstBrace = cleanedResponse.indexOf('{');
-      if (firstBrace === -1) throw new Error('No JSON found in preview');
-      let braceCount = 0;
-      let endIndex = -1;
-      for (let i = firstBrace; i < cleanedResponse.length; i++) {
-        const ch = cleanedResponse[i];
-        if (ch === '{') braceCount++;
-        else if (ch === '}') braceCount--;
-        if (braceCount === 0) { endIndex = i; break; }
-      }
-      if (endIndex === -1) endIndex = cleanedResponse.lastIndexOf('}');
-      cleanedResponse = cleanedResponse.substring(firstBrace, endIndex + 1);
-
-      cleanedResponse = cleanedResponse
-        .replace(/[\u2018\u2019]/g, "'")
-        .replace(/[\u201C\u201D]/g, '"')
-        .replace(/,\s*}/g, '}')
-        .replace(/,\s*]/g, ']');
-
-      try {
-        courseData = JSON.parse(cleanedResponse);
-      } catch (e) {
-        const attempt2 = cleanedResponse.replace(/\r\n|\r|\n/g, '\\n');
-        courseData = JSON.parse(attempt2);
-      }
+      courseData = parseAiJson(responseText);
     } catch (parseError) {
       console.error("❌ Failed to parse preview response");
       return res.status(500).json({ 
@@ -614,7 +489,7 @@ router.post("/quick", authenticateToken, async (req, res) => {
         quizId: quiz._id,
       },
       lessons: savedLessons,
-      quiz,
+      quiz: hideAnswers(quiz),
     });
   } catch (error) {
     console.error("❌ Error in quick course generation:", error);

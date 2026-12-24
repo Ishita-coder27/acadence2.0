@@ -3,8 +3,12 @@ import User from '../models/User.js';
 import Course from '../models/Course.js';
 import Lesson from '../models/Lesson.js';
 import Quiz from '../models/Quiz.js';
+import { authenticateToken, requireAdmin } from '../middleware/auth.js';
 
 const router = express.Router();
+
+// Everyone's data lives behind these routes, so they are for admins only.
+router.use(authenticateToken, requireAdmin);
 
 // Export all data as JSON
 router.get('/all', async (req, res) => {

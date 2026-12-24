@@ -3,6 +3,8 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
+export const emailConfigured = () => Boolean(process.env.EMAIL_USER && process.env.EMAIL_PASSWORD);
+
 // Create email transporter
 const createTransporter = () => {
   // Check if using Gmail or Outlook
@@ -11,7 +13,7 @@ const createTransporter = () => {
                     process.env.EMAIL_USER?.includes('@hotmail.com');
   
   if (isOutlook) {
-    return nodemailer.createTransporter({
+    return nodemailer.createTransport({
       service: 'outlook',
       auth: {
         user: process.env.EMAIL_USER,
@@ -21,7 +23,7 @@ const createTransporter = () => {
   }
   
   // Default to Gmail
-  return nodemailer.createTransporter({
+  return nodemailer.createTransport({
     service: 'gmail',
     auth: {
       user: process.env.EMAIL_USER,
@@ -30,15 +32,44 @@ const createTransporter = () => {
   });
 };
 
-// Send password reset email
-export const sendPasswordResetEmail = async (email, resetCode, userName) => {
+const KINDS = {
+  reset: {
+    subject: 'Password Reset Code - Acadence',
+    heading: '🔐 Password Reset Request',
+    intro: 'We received a request to reset your password for your Acadence account. Use the code below to reset your password:',
+    label: 'Your Reset Code:',
+    outro: 'Enter this code on the password reset page to create a new password.',
+  },
+  verify: {
+    subject: 'Verify your email - Acadence',
+    heading: '✉️ Verify your email',
+    intro: 'Use the code below to confirm this email address belongs to you. Once verified, you can open Codevanta, Voca AI and Resume Lab with your Acadence account.',
+    label: 'Your Verification Code:',
+    outro: 'Enter this code in Acadence to finish verifying your email.',
+  },
+};
+
+const escapeHtml = (value) =>
+  String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+const sendCodeEmail = async (kind, email, code, userName) => {
+  const copy = KINDS[kind];
+  // For local development without a mailbox: set DEV_LOG_CODES=true.
+  if (!emailConfigured()) {
+    if (process.env.DEV_LOG_CODES === 'true' && process.env.NODE_ENV !== 'production') {
+      console.log(`[dev] ${kind} code for ${email}: ${code}`);
+      return { success: true };
+    }
+    throw new Error('Email is not set up on this server (EMAIL_USER / EMAIL_PASSWORD)');
+  }
+
   try {
     const transporter = createTransporter();
 
     const mailOptions = {
       from: `"Acadence Learning Platform" <${process.env.EMAIL_USER}>`,
       to: email,
-      subject: 'Password Reset Code - Acadence',
+      subject: copy.subject,
       html: `
         <!DOCTYPE html>
         <html>
@@ -112,15 +143,15 @@ export const sendPasswordResetEmail = async (email, resetCode, userName) => {
         <body>
           <div class="container">
             <div class="header">
-              <h1>🔐 Password Reset Request</h1>
+              <h1>${copy.heading}</h1>
             </div>
             <div class="content">
-              <p>Hello ${userName || 'User'},</p>
-              <p>We received a request to reset your password for your Acadence account. Use the code below to reset your password:</p>
+              <p>Hello ${escapeHtml(userName || 'User')},</p>
+              <p>${copy.intro}</p>
               
               <div class="reset-code">
-                <p style="margin: 0 0 10px 0; color: #666;">Your Reset Code:</p>
-                <div class="code">${resetCode}</div>
+                <p style="margin: 0 0 10px 0; color: #666;">${copy.label}</p>
+                <div class="code">${code}</div>
               </div>
 
               <div class="warning">
@@ -132,7 +163,7 @@ export const sendPasswordResetEmail = async (email, resetCode, userName) => {
                 </ul>
               </div>
 
-              <p style="margin-top: 30px;">Enter this code on the password reset page to create a new password.</p>
+              <p style="margin-top: 30px;">${copy.outro}</p>
               
               <p style="margin-top: 30px; color: #666;">
                 Best regards,<br>
@@ -141,7 +172,7 @@ export const sendPasswordResetEmail = async (email, resetCode, userName) => {
             </div>
             <div class="footer">
               <p>This is an automated email. Please do not reply to this message.</p>
-              <p>&copy; 2025 Acadence Learning Platform. All rights reserved.</p>
+              <p>&copy; ${new Date().getFullYear()} Acadence Learning Platform. All rights reserved.</p>
             </div>
           </div>
         </body>
@@ -150,13 +181,13 @@ export const sendPasswordResetEmail = async (email, resetCode, userName) => {
       text: `
 Hello ${userName || 'User'},
 
-We received a request to reset your password for your Acadence account.
+${copy.intro}
 
-Your Password Reset Code: ${resetCode}
+${copy.label} ${code}
 
 This code will expire in 15 minutes.
 
-If you didn't request this password reset, please ignore this email.
+If you didn't request this, please ignore this email.
 
 Best regards,
 The Acadence Team
@@ -172,4 +203,5 @@ The Acadence Team
   }
 };
 
-export default { sendPasswordResetEmail };
+export const sendPasswordResetEmail = (email, code, name) => sendCodeEmail('reset', email, code, name);
+export const sendVerificationEmail = (email, code, name) => sendCodeEmail('verify', email, code, name);

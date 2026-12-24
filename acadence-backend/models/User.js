@@ -22,14 +22,18 @@ const userSchema = new mongoose.Schema({
     type: String,
     default: null
   },
-  resetPasswordToken: {
-    type: String,
-    default: null
+  emailVerified: {
+    type: Boolean,
+    default: false
   },
-  resetPasswordExpires: {
-    type: Date,
-    default: null
-  },
+  // Hashed one-time codes. Never selected by default, so they can't end up in
+  // an API response by accident.
+  resetPasswordToken: { type: String, default: null, select: false },
+  resetPasswordExpires: { type: Date, default: null, select: false },
+  resetPasswordAttempts: { type: Number, default: 0, select: false },
+  emailVerifyToken: { type: String, default: null, select: false },
+  emailVerifyExpires: { type: Date, default: null, select: false },
+  emailVerifyAttempts: { type: Number, default: 0, select: false },
   theme: {
     type: String,
     enum: ['light', 'dark'],
@@ -47,8 +51,20 @@ const userSchema = new mongoose.Schema({
     lessonsCompleted: {
       type: Number,
       default: 0
+    },
+    points: {
+      type: Number,
+      default: 0
+    },
+    early: {
+      type: Boolean,
+      default: false
     }
   }],
+  badges: {
+    earlyBird: { type: Boolean, default: false },
+    perfectionist: { type: Boolean, default: false }
+  },
   currentStreak: {
     type: Number,
     default: 0

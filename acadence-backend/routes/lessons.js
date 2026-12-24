@@ -1,9 +1,12 @@
 import express from 'express';
 import Lesson from '../models/Lesson.js';
 import Course from '../models/Course.js';
+import User from '../models/User.js';
+import { recordActivity, undoActivity } from '../utils/activity.js';
 import { authenticateToken } from '../middleware/auth.js';
 
 const router = express.Router();
+const LESSON_POINTS = 5;
 
 // Get all lessons for a specific course
 router.get('/course/:courseId', authenticateToken, async (req, res) => {
@@ -189,202 +192,53 @@ router.delete('/:id', authenticateToken, async (req, res) => {
 // Toggle lesson completion (mark/unmark as complete)
 router.patch('/:id/complete', authenticateToken, async (req, res) => {
   try {
-    const userId = req.user.id || req.user.userId;
-    const { isCompleting } = req.body; // true = mark complete, false = mark incomplete
-    
-    console.log("=".repeat(80));
-    console.log(`🎯 LESSON COMPLETION REQUEST`);
-    console.log(`Lesson ID: ${req.params.id}`);
-    console.log(`User ID: ${userId}`);
-    console.log(`Action: ${isCompleting ? 'MARK COMPLETE' : 'MARK INCOMPLETE'}`);
-    console.log(`Request body:`, req.body);
-    console.log("=".repeat(80));
-    
+    const userId = req.user.userId;
+    const isCompleting = req.body.isCompleting === true;
+
     const lesson = await Lesson.findById(req.params.id);
+    const course = lesson && (await Course.findOne({ _id: lesson.courseId, userId }));
+    if (!course) return res.status(404).json({ message: 'Lesson not found' });
 
-    if (!lesson) {
-      console.error("❌ Lesson not found with ID:", req.params.id);
-      return res.status(404).json({ message: 'Lesson not found' });
-    }
-
-    console.log("📚 Lesson found:", lesson.title);
-    console.log("📚 Lesson courseId:", lesson.courseId);
-
-    // Check if user already completed this lesson
-    const alreadyCompleted = lesson.completedBy.some(
-      id => id.toString() === userId.toString()
+    // The filter makes a double click (two requests at once) count only once.
+    const changed = await Lesson.findOneAndUpdate(
+      { _id: lesson._id, completedBy: isCompleting ? { $ne: userId } : userId },
+      isCompleting
+        ? { $addToSet: { completedBy: userId }, completed: true }
+        : { $pull: { completedBy: userId }, completed: false },
+      { new: true }
     );
-
-    console.log("✅ Already completed?", alreadyCompleted);
 
     let pointsChange = 0;
-    let action = '';
+    if (changed) {
+      course.completedLessons = await Lesson.countDocuments({ courseId: course._id, completedBy: userId });
+      await course.save();
 
-    // MARK AS COMPLETE
-    if (isCompleting && !alreadyCompleted) {
-      console.log("➕ Marking as complete");
-      
-      // Add user to completedBy array
-      lesson.completedBy.push(userId);
-      lesson.completed = true;
-      await lesson.save();
-
-      // Update course completion stats
-      const course = await Course.findById(lesson.courseId);
-      if (course) {
-        course.completedLessons = (course.completedLessons || 0) + 1;
-        await course.save();
-        console.log(`📈 Course progress: ${course.completedLessons} lessons completed`);
-      }
-
-      // Award points and update streak
-      const User = (await import('../models/User.js')).default;
       const user = await User.findById(userId);
-      console.log("👤 Looking for user with ID:", userId);
-      console.log("👤 User found:", user ? `Yes - ${user.name}` : "NO USER FOUND!");
-      
       if (user) {
-        const oldPoints = user.totalPoints;
-        user.totalPoints += 5;
-        pointsChange = 5;
-        console.log(`🎁 Awarded 5 points. Old: ${oldPoints} → New: ${user.totalPoints}`);
-        
-        // Update streak - this now happens on EVERY lesson completion
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        
-        // Find or create today's activity log
-        let todayActivity = user.activityLog.find(log => {
-          const logDate = new Date(log.date);
-          logDate.setHours(0, 0, 0, 0);
-          return logDate.getTime() === today.getTime();
-        });
-        
-        if (todayActivity) {
-          // Already completed at least one lesson today
-          todayActivity.lessonsCompleted += 1;
-          console.log(`✅ Lesson added to today's activity. Total today: ${todayActivity.lessonsCompleted}`);
-          // Streak already updated for today, don't change it
+        const before = user.totalPoints;
+        if (isCompleting) {
+          recordActivity(user, { points: LESSON_POINTS, lessons: 1, tzOffset: req.headers['x-timezone-offset'] });
         } else {
-          // First lesson of a new day - add activity log
-          user.activityLog.push({
-            date: today,
-            lessonsCompleted: 1
-          });
-          
-          // Calculate and update streak
-          if (user.lastActivityDate) {
-            const lastActivity = new Date(user.lastActivityDate);
-            lastActivity.setHours(0, 0, 0, 0);
-            const yesterday = new Date(today);
-            yesterday.setDate(yesterday.getDate() - 1);
-            
-            if (lastActivity.getTime() === yesterday.getTime()) {
-              // Consecutive day - increment streak
-              user.currentStreak += 1;
-              console.log(`🔥 Streak continued! Now at ${user.currentStreak} days`);
-            } else {
-              // Gap in activity - reset streak to 1
-              user.currentStreak = 1;
-              console.log(`🔥 Streak reset to 1 (gap detected)`);
-            }
-          } else {
-            // First ever activity
-            user.currentStreak = 1;
-            console.log(`🔥 First streak day!`);
-          }
-          
-          // Update longest streak if current is higher
-          if (user.currentStreak > user.longestStreak) {
-            user.longestStreak = user.currentStreak;
-            console.log(`🏆 New longest streak: ${user.longestStreak}`);
-          }
-          
-          // Update last activity date to today
-          user.lastActivityDate = today;
+          undoActivity(user, { points: LESSON_POINTS, lessons: 1, tzOffset: req.headers['x-timezone-offset'] });
         }
-        
-        console.log(`📊 STREAK UPDATE SUMMARY:`);
-        console.log(`   Current Streak: ${user.currentStreak}`);
-        console.log(`   Longest Streak: ${user.longestStreak}`);
-        console.log(`   Last Activity: ${user.lastActivityDate}`);
-        console.log(`   Activity Log Length: ${user.activityLog.length}`);
-        
         await user.save();
-        console.log("💾 User saved successfully with new points!");
-      } else {
-        console.log("❌ ERROR: User not found, cannot award points!");
+        pointsChange = user.totalPoints - before;
       }
-      action = 'completed';
-    } 
-    // MARK AS INCOMPLETE
-    else if (!isCompleting && alreadyCompleted) {
-      console.log("➖ Unmarking as complete");
-      
-      // Remove user from completedBy array
-      lesson.completedBy = lesson.completedBy.filter(
-        id => id.toString() !== userId.toString()
-      );
-      
-      // If no one has completed it, mark lesson as incomplete
-      if (lesson.completedBy.length === 0) {
-        lesson.completed = false;
-      }
-      await lesson.save();
-
-      // Update course completion stats
-      const course = await Course.findById(lesson.courseId);
-      if (course) {
-        course.completedLessons = Math.max(0, (course.completedLessons || 0) - 1);
-        await course.save();
-        console.log(`📉 Course progress: ${course.completedLessons} lessons completed`);
-      }
-
-      // Deduct points (but don't go negative)
-      const User = (await import('../models/User.js')).default;
-      const user = await User.findById(userId);
-      if (user) {
-        user.totalPoints = Math.max(0, user.totalPoints - 5);
-        pointsChange = -5;
-        console.log(`💸 Deducted 5 points. New total: ${user.totalPoints}`);
-        
-        // Decrease today's lesson count
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        const todayActivity = user.activityLog.find(log => {
-          const logDate = new Date(log.date);
-          logDate.setHours(0, 0, 0, 0);
-          return logDate.getTime() === today.getTime();
-        });
-        
-        if (todayActivity && todayActivity.lessonsCompleted > 0) {
-          todayActivity.lessonsCompleted -= 1;
-        }
-        
-        await user.save();
-      }
-      action = 'unmarked';
-    } else {
-      action = 'no_change';
     }
 
-    // Get updated lesson with user status
-    const updatedLesson = await Lesson.findById(req.params.id);
-    const isCompleted = updatedLesson.completedBy.some(
-      id => id.toString() === userId.toString()
-    );
-
+    const action = !changed ? 'no_change' : isCompleting ? 'completed' : 'unmarked';
     res.json({
-      message: action === 'completed' ? 'Lesson marked as completed' : 
-               action === 'unmarked' ? 'Lesson marked as incomplete' : 
-               'No change made',
-      lesson: updatedLesson,
-      isCompleted,
+      message:
+        action === 'completed' ? 'Lesson marked as completed' :
+        action === 'unmarked' ? 'Lesson marked as incomplete' :
+        'No change made',
+      lesson: changed || lesson,
+      isCompleted: isCompleting,
       pointsChange,
-      action
+      action,
     });
   } catch (error) {
-    console.error("❌ Error toggling lesson completion:", error);
+    console.error('Error toggling lesson completion:', error.message);
     res.status(500).json({ message: error.message });
   }
 });

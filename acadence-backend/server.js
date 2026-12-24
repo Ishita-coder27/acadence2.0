@@ -9,13 +9,24 @@ import quizRoutes from "./routes/quizzes.js";
 import generateCourseRoutes from "./routes/generateCourse.js";
 import contactRoutes from "./routes/contact.js";
 import exportRoutes from "./routes/export.js";
-import { getChatbotModel } from "./config/gemini.js";
+import ssoRoutes from "./routes/sso.js";
+import { authenticateToken } from "./middleware/auth.js";
+import { aiLimiter } from "./middleware/rateLimit.js";
+import { parseAiJson } from "./utils/parseAiJson.js";
+import { getChatbotModel, getCourseGenerationModel } from "./config/gemini.js";
 
 dotenv.config();
 
+// Anyone who knows the secret can sign in as anyone, so there is no default.
+if (!process.env.JWT_SECRET) {
+  console.error("❌ JWT_SECRET is not set. Add a long random value to the environment.");
+  process.exit(1);
+}
+
 const app = express();
-app.use(cors({ origin: "*", credentials: true }));
-app.use(express.json());
+app.set("trust proxy", 1); // Render sits in front: needed for per-visitor rate limits
+app.use(cors({ origin: "*" }));
+app.use(express.json({ limit: "500kb" })); // room for a profile photo
 
 const DEFAULT_PORT = process.env.PORT || 3000;
 const MONGO_URI = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/acadence";
@@ -37,12 +48,12 @@ mongoose
   });
 
 // ✅ Chatbot endpoint with context awareness
-app.post("/api/chat", async (req, res) => {
+app.post("/api/chat", authenticateToken, aiLimiter, async (req, res) => {
   try {
     const { message, userId, userName, userEmail, courses, conversationHistory } = req.body;
-    if (!message) return res.status(400).json({ error: "Message is required" });
+    if (typeof message !== "string" || !message.trim()) return res.status(400).json({ error: "Message is required" });
+    if (message.length > 4000) return res.status(400).json({ error: "That message is too long" });
 
-    console.log("📩 Chat request received:", { message, userId, coursesCount: courses?.length || 0 });
 
     // Build context prompt
     let contextPrompt = `You are Acadence AI, a friendly and knowledgeable learning assistant for an educational platform called Acadence. 
@@ -129,11 +140,16 @@ app.use("/api/quizzes", quizRoutes);
 app.use("/api/generate-course", generateCourseRoutes);
 app.use("/api/contact", contactRoutes);
 app.use("/api/export", exportRoutes);
+app.use("/api/sso", ssoRoutes);
 
 // ✅ AI-Powered Recommendations endpoint
-app.get("/api/recommendations/:userId", async (req, res) => {
+// Asking the AI again only makes sense once the learner's progress has changed.
+const recommendationCache = new Map();
+const MAX_CACHED = 500;
+
+app.get("/api/recommendations", authenticateToken, aiLimiter, async (req, res) => {
   try {
-    const { userId } = req.params;
+    const { userId } = req.user;
     console.log("🎯 Generating AI recommendations for user:", userId);
 
     // Import models
@@ -147,6 +163,9 @@ app.get("/api/recommendations/:userId", async (req, res) => {
     }
 
     const userCourses = await Course.find({ userId });
+    const progressKey = userCourses.map((c) => `${c._id}:${c.completedLessons}`).join("|");
+    const cached = recommendationCache.get(String(userId));
+    if (cached?.progressKey === progressKey) return res.json(cached.items);
 
     // Prepare data for AI
     let coursesData = "";
@@ -168,8 +187,6 @@ app.get("/api/recommendations/:userId", async (req, res) => {
     const prompt = `You are an expert educational advisor for Acadence, an online learning platform.
 
 User Profile:
-- Name: ${user.name}
-- Email: ${user.email}
 - Total Enrolled Courses: ${userCourses.length}
 
 ${userCourses.length > 0 ? `Current Courses:\n${coursesData}` : 'No courses enrolled yet.'}
@@ -210,25 +227,19 @@ Important: Return ONLY the JSON array, no other text or explanation.`;
     const result = await model.generateContent(prompt);
     const responseText = result.response.text();
     
-    console.log("📝 Raw AI response:", responseText);
 
     // Parse JSON response
     let recommendations;
     try {
-      // Clean the response (remove markdown code blocks if present)
-      const cleanedResponse = responseText
-        .replace(/```json\n?/g, '')
-        .replace(/```\n?/g, '')
-        .trim();
-      
-      recommendations = JSON.parse(cleanedResponse);
+      recommendations = parseAiJson(responseText);
       
       // Validate structure
       if (!Array.isArray(recommendations) || recommendations.length === 0) {
         throw new Error("Invalid recommendations format");
       }
 
-      console.log("✅ Generated", recommendations.length, "recommendations");
+      if (recommendationCache.size >= MAX_CACHED) recommendationCache.clear();
+      recommendationCache.set(String(userId), { progressKey, items: recommendations });
       res.json(recommendations);
 
     } catch (parseError) {
@@ -265,21 +276,6 @@ Important: Return ONLY the JSON array, no other text or explanation.`;
   } catch (error) {
     console.error("❌ Recommendations error:", error);
     res.status(500).json({ error: "Failed to generate recommendations" });
-  }
-});
-
-// ✅ Test Gemini endpoint
-app.get("/api/test-gemini", async (req, res) => {
-  try {
-    console.log("🧪 Testing Gemini API...");
-    const model = getChatbotModel();
-    const result = await model.generateContent("Say hello in 3 words");
-    const reply = result.response.text();
-    console.log("✅ Gemini test successful:", reply);
-    res.json({ success: true, response: reply });
-  } catch (error) {
-    console.error("❌ Gemini test failed:", error);
-    res.status(500).json({ success: false, error: error.message });
   }
 });
 
