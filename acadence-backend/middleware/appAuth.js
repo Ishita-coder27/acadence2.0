@@ -18,6 +18,7 @@ export const authenticateApp = (...apps) => (req, res, next) => {
     const { userId, app } = jwt.verify(token, key());
     if (!apps.includes(app)) return res.status(403).json({ message: "This app can't do that" });
     req.user = { id: userId, userId };
+    req.linkedApp = app;
     next();
   } catch {
     res.status(401).json({ message: "Please open this app from Acadence again" });

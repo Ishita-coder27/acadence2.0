@@ -130,7 +130,7 @@ export default function VerifyEmailDialog({ onClose, onVerified }) {
             onClick={sendCode}
             disabled={busy}
             className="mt-4 text-sm"
-            style={{ color: "var(--color-primary)" }}
+            style={{ color: "var(--s-accent-ink)" }}
           >
             Send a new code
           </button>

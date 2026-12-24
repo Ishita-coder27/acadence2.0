@@ -64,7 +64,7 @@ export default function Courses() {
         <div className="text-center">
           <FaSpinner
             className="text-5xl animate-spin mx-auto mb-4"
-            style={{ color: "var(--color-primary)" }}
+            style={{ color: "var(--s-accent-ink)" }}
           />
           <p style={{ color: "var(--color-text-secondary)" }}>
             Loading your courses...
@@ -79,7 +79,7 @@ export default function Courses() {
       {/* Header */}
       <header className="mb-10">
         <div className="flex items-center gap-3 mb-2">
-          <FaBookOpen className="text-4xl" style={{ color: "var(--color-primary)" }} />
+          <FaBookOpen className="text-4xl" style={{ color: "var(--s-accent-ink)" }} />
           <h1
             className="text-4xl font-extrabold"
             style={{ color: "var(--color-text-primary)" }}
@@ -105,7 +105,7 @@ export default function Courses() {
               border: '2px dashed var(--color-border-light)'
             }}
           >
-            <FaGraduationCap className="text-6xl" style={{ color: 'var(--color-primary)' }} />
+            <FaGraduationCap className="text-6xl" style={{ color: 'var(--s-accent-ink)' }} />
           </div>
           
           <h2 
@@ -139,7 +139,7 @@ export default function Courses() {
               className="px-6 py-3 rounded-lg font-semibold transition-all border-2 hover:scale-105"
               style={{
                 backgroundColor: 'transparent',
-                color: 'var(--color-primary)',
+                color: 'var(--s-accent-ink)',
                 borderColor: 'var(--color-primary)'
               }}
               onMouseEnter={(e) => {
@@ -148,7 +148,7 @@ export default function Courses() {
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.backgroundColor = 'transparent';
-                e.currentTarget.style.color = 'var(--color-primary)';
+                e.currentTarget.style.color = 'var(--s-accent-ink)';
               }}
             >
               Generate AI Course

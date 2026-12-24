@@ -2,6 +2,7 @@ import React, { useState, useEffect, useContext } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 import ReactMarkdown from 'react-markdown';
+import { toMarkdown } from "../lib/lessonText";
 import {
   FaBook,
   FaClock,
@@ -32,58 +33,20 @@ export default function CourseDetails() {
   const [lessons, setLessons] = useState([]);
   const [quiz, setQuiz] = useState(null);
   const [expandedLesson, setExpandedLesson] = useState(null);
-  const [showQuiz, setShowQuiz] = useState(false);
-  const [takingQuiz, setTakingQuiz] = useState(false);
   const [completedLessons, setCompletedLessons] = useState([]);
   const [showUnenrollModal, setShowUnenrollModal] = useState(false);
 
   // Check if we're on the quiz route
   const isQuizRoute = location.pathname.includes('/quiz');
 
-  // Function to convert HTML-like tags to markdown
-  const convertToMarkdown = (content) => {
-    if (!content) return '';
-    
-    return content
-      // Convert heading tags
-      .replace(/<h1>(.*?)<\/h1>/gi, '# $1\n\n')
-      .replace(/<h2>(.*?)<\/h2>/gi, '## $1\n\n')
-      .replace(/<h3>(.*?)<\/h3>/gi, '### $1\n\n')
-      .replace(/<h4>(.*?)<\/h4>/gi, '#### $1\n\n')
-      .replace(/<h5>(.*?)<\/h5>/gi, '##### $1\n\n')
-      .replace(/<h6>(.*?)<\/h6>/gi, '###### $1\n\n')
-      // Convert bold and italic
-      .replace(/<b>(.*?)<\/b>/gi, '**$1**')
-      .replace(/<strong>(.*?)<\/strong>/gi, '**$1**')
-      .replace(/<i>(.*?)<\/i>/gi, '*$1*')
-      .replace(/<em>(.*?)<\/em>/gi, '*$1*')
-      // Convert line breaks
-      .replace(/<br\s*\/?>/gi, '\n')
-      .replace(/<br>/gi, '\n')
-      // Convert lists
-      .replace(/<ul>/gi, '\n')
-      .replace(/<\/ul>/gi, '\n')
-      .replace(/<ol>/gi, '\n')
-      .replace(/<\/ol>/gi, '\n')
-      .replace(/<li>(.*?)<\/li>/gi, '- $1\n')
-      // Convert paragraphs
-      .replace(/<p>(.*?)<\/p>/gi, '$1\n\n')
-      // Remove any remaining HTML tags
-      .replace(/<\/?[^>]+(>|$)/g, '')
-      // Clean up extra newlines
-      .replace(/\n{3,}/g, '\n\n')
-      .trim();
-  };
-
   useEffect(() => {
     fetchCourseDetails();
   }, [courseId]);
 
+  // Each screen starts at its top
   useEffect(() => {
-    if (isQuizRoute && quiz) {
-      setTakingQuiz(true);
-    }
-  }, [isQuizRoute, quiz]);
+    window.scrollTo(0, 0);
+  }, [isQuizRoute]);
 
   const fetchCourseDetails = async () => {
     try {
@@ -217,15 +180,6 @@ export default function CourseDetails() {
     setExpandedLesson(expandedLesson === lessonId ? null : lessonId);
   };
 
-  const getDifficultyColor = (difficulty) => {
-    const colors = {
-      beginner: "text-green-400 bg-green-900/30 border-green-500/30",
-      intermediate: "text-yellow-400 bg-yellow-900/30 border-yellow-500/30",
-      advanced: "text-red-400 bg-red-900/30 border-red-500/30",
-    };
-    return colors[difficulty?.toLowerCase()] || colors.beginner;
-  };
-
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ 
@@ -233,7 +187,7 @@ export default function CourseDetails() {
         color: 'var(--color-text-primary)' 
       }}>
         <div className="text-center">
-          <FaSpinner className="text-6xl animate-spin mx-auto mb-4" style={{ color: 'var(--color-primary)' }} />
+          <FaSpinner className="text-6xl animate-spin mx-auto mb-4" style={{ color: 'var(--s-accent-ink)' }} />
           <p className="text-xl" style={{ color: 'var(--color-text-secondary)' }}>Loading course details...</p>
         </div>
       </div>
@@ -264,53 +218,14 @@ export default function CourseDetails() {
   }
 
   return (
-    <div className="min-h-screen pt-24 pb-12 px-6" style={{ 
-      backgroundColor: 'var(--color-bg-primary)', 
+    <div className="min-h-screen pt-24 pb-32 px-4 sm:px-6" style={{ 
       color: 'var(--color-text-primary)' 
     }}>
       <div className="max-w-7xl mx-auto">
-        {/* Top Navigation Bar */}
-        <div className="flex items-center justify-between mb-6">
-          <button
-            onClick={() => navigate("/dashboard/allcourses")}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg hover:bg-opacity-10 transition font-semibold"
-            style={{ 
-              color: 'var(--color-text-secondary)'
-            }}
-            onMouseEnter={(e) => e.currentTarget.style.color = 'var(--color-text-primary)'}
-            onMouseLeave={(e) => e.currentTarget.style.color = 'var(--color-text-secondary)'}
-          >
-            <FaArrowLeft />
-            Back to All Courses
-          </button>
-
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => navigate("/dashboard")}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl transition-all font-bold shadow-lg hover:shadow-xl"
-              style={{
-                background: 'linear-gradient(135deg, #1E40AF, #1E3A8A)',
-                color: '#fff'
-              }}
-            >
-              <FaGraduationCap />
-              Go to Dashboard
-            </button>
-
-            <button
-              onClick={() => setShowUnenrollModal(true)}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl transition-all font-bold border-2 border-red-500/40 text-red-400 hover:bg-red-500/20 shadow-lg"
-            >
-              <FaTrash />
-              Unenroll
-            </button>
-          </div>
-        </div>
-
         {/* Unenroll Confirmation Modal */}
         {showUnenrollModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 backdrop-blur-sm">
-            <div className="bg-white dark:bg-gray-800 rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl" style={{
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+            <div className="bg-white dark:bg-[var(--s-raised)] rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl" style={{
               backgroundColor: 'var(--color-bg-elevated)',
               borderColor: 'var(--color-border-light)'
             }}>
@@ -348,20 +263,57 @@ export default function CourseDetails() {
           </div>
         )}
 
+        {!isQuizRoute && <>
+        {/* Top Navigation Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <button
+            onClick={() => navigate("/dashboard/allcourses")}
+            className="flex items-center gap-2 px-4 py-2 rounded-lg transition font-semibold"
+            style={{ 
+              color: 'var(--color-text-secondary)'
+            }}
+            onMouseEnter={(e) => e.currentTarget.style.color = 'var(--color-text-primary)'}
+            onMouseLeave={(e) => e.currentTarget.style.color = 'var(--color-text-secondary)'}
+          >
+            <FaArrowLeft />
+            Back to All Courses
+          </button>
+
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => navigate("/dashboard")}
+              className="flex items-center gap-2 px-5 py-2.5 rounded-xl transition-all font-bold shadow-lg hover:shadow-xl"
+              style={{
+                background: 'var(--s-accent)',
+                color: 'var(--s-on-accent)'
+              }}
+            >
+              <FaGraduationCap />
+              Go to Dashboard
+            </button>
+
+            <button
+              onClick={() => setShowUnenrollModal(true)}
+              className="flex items-center gap-2 px-5 py-2.5 rounded-xl transition-all font-bold border-2 border-red-500/40 text-red-400 hover:bg-red-500/20 shadow-lg"
+            >
+              <FaTrash />
+              Unenroll
+            </button>
+          </div>
+        </div>
+
         {/* Course Header */}
-        <div className="rounded-3xl p-8 mb-8 shadow-2xl border" style={{
-          background: 'linear-gradient(135deg, #2563EB 0%, #1E40AF 50%, #1E3A8A 100%)',
-          borderColor: 'rgba(37, 99, 235, 0.3)'
+        <div className="rounded-3xl p-5 sm:p-8 mb-8 shadow-2xl border" style={{
+          background: 'var(--s-accent)',
+          borderColor: 'var(--s-accent-deep)'
         }}>
           <div className="flex items-start justify-between mb-4">
             <div className="flex-1">
-              <h1 className="text-4xl font-bold mb-2 text-white drop-shadow-lg">{course.title}</h1>
-              <p className="text-lg mb-4 text-white opacity-95">{course.description}</p>
+              <h1 className="text-4xl font-bold mb-2 text-[var(--s-on-accent)]">{course.title}</h1>
+              <p className="text-lg mb-4 text-[var(--s-on-accent)]">{course.description}</p>
             </div>
             <span
-              className={`px-4 py-2 rounded-full border text-sm font-semibold capitalize ${getDifficultyColor(
-                course.difficulty
-              )}`}
+              className="px-4 py-2 rounded-full text-sm font-semibold capitalize bg-[var(--s-on-accent)] text-[var(--app-acadence)]"
             >
               {course.difficulty}
             </span>
@@ -369,21 +321,21 @@ export default function CourseDetails() {
 
           {/* Course Stats */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="flex items-center gap-3 rounded-lg p-4" style={{ backgroundColor: 'rgba(255,255,255,0.1)' }}>
+            <div className="flex items-center gap-3 rounded-lg p-4" style={{ backgroundColor: 'rgba(255,255,255,0.28)' }}>
               <FaBook className="text-2xl" style={{ color: 'var(--color-text-inverse)', opacity: 0.8 }} />
               <div>
                 <p className="text-sm" style={{ color: 'var(--color-text-inverse)', opacity: 0.8 }}>Total Lessons</p>
                 <p className="text-xl font-bold" style={{ color: 'var(--color-text-inverse)' }}>{course.totalLessons}</p>
               </div>
             </div>
-            <div className="flex items-center gap-3 rounded-lg p-4" style={{ backgroundColor: 'rgba(255,255,255,0.1)' }}>
+            <div className="flex items-center gap-3 rounded-lg p-4" style={{ backgroundColor: 'rgba(255,255,255,0.28)' }}>
               <FaClock className="text-2xl" style={{ color: 'var(--color-text-inverse)', opacity: 0.8 }} />
               <div>
                 <p className="text-sm" style={{ color: 'var(--color-text-inverse)', opacity: 0.8 }}>Duration</p>
                 <p className="text-xl font-bold" style={{ color: 'var(--color-text-inverse)' }}>{course.estimatedDuration}</p>
               </div>
             </div>
-            <div className="flex items-center gap-3 rounded-lg p-4" style={{ backgroundColor: 'rgba(255,255,255,0.1)' }}>
+            <div className="flex items-center gap-3 rounded-lg p-4" style={{ backgroundColor: 'rgba(255,255,255,0.28)' }}>
               <FaGraduationCap className="text-2xl" style={{ color: 'var(--color-text-inverse)', opacity: 0.8 }} />
               <div>
                 <p className="text-sm" style={{ color: 'var(--color-text-inverse)', opacity: 0.8 }}>Progress</p>
@@ -397,7 +349,7 @@ export default function CourseDetails() {
           {/* Learning Objectives */}
           {course.learningObjectives && course.learningObjectives.length > 0 && (
             <div className="mt-6 pt-6 border-t" style={{ borderColor: 'rgba(255,255,255,0.2)' }}>
-              <h3 className="text-xl font-semibold mb-4 flex items-center gap-2 text-white">
+              <h3 className="text-xl font-semibold mb-4 flex items-center gap-2 text-[var(--s-on-accent)]">
                 <FaCheckCircle />
                 What You'll Learn
               </h3>
@@ -405,7 +357,7 @@ export default function CourseDetails() {
                 {course.learningObjectives.map((objective, index) => (
                   <li key={index} className="flex items-start gap-2">
                     <FaCheckCircle className="mt-1 flex-shrink-0 text-emerald-300" />
-                    <span className="text-white opacity-90">{objective}</span>
+                    <span className="text-[var(--s-on-accent)]">{objective}</span>
                   </li>
                 ))}
               </ul>
@@ -416,12 +368,12 @@ export default function CourseDetails() {
         {/* Course Completion Banner */}
         {course.completedLessons === course.totalLessons && course.totalLessons > 0 && (
           <div className="mb-8 rounded-3xl p-8 text-center shadow-2xl border-2 relative overflow-hidden" style={{
-            background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+            background: 'var(--s-accent)',
             borderColor: '#34d399'
           }}>
             <div className="text-7xl mb-4">🎉</div>
-            <h2 className="text-4xl font-bold text-white mb-2">Congratulations!</h2>
-            <p className="text-white text-xl mb-4">You've completed all lessons in this course!</p>
+            <h2 className="text-4xl font-bold text-[var(--s-on-accent)] mb-2">Congratulations!</h2>
+            <p className="text-[var(--s-on-accent)] text-xl mb-4">You've completed all lessons in this course!</p>
             <button
               onClick={() => navigate("/dashboard")}
               className="px-8 py-4 bg-white text-green-600 rounded-xl font-bold hover:bg-gray-100 transition transform hover:scale-105 shadow-xl"
@@ -434,8 +386,8 @@ export default function CourseDetails() {
         {/* Lessons Section */}
         <div className="mb-8">
           <h2 className="text-3xl font-bold mb-8 flex items-center gap-3" style={{ color: 'var(--color-text-primary)' }}>
-            <div className="w-12 h-12 rounded-xl flex items-center justify-center shadow-lg" style={{ background: 'linear-gradient(135deg, #1E40AF, #1E3A8A)' }}>
-              <FaBook className="text-xl text-white" />
+            <div className="w-12 h-12 rounded-xl flex items-center justify-center shadow-lg" style={{ background: 'var(--s-accent)' }}>
+              <FaBook className="text-xl text-[var(--s-on-accent)]" />
             </div>
             Course Lessons
           </h2>
@@ -515,16 +467,14 @@ export default function CourseDetails() {
                           ul: ({node, ...props}) => <ul style={{color: 'var(--color-text-primary)', marginLeft: '1.5rem', marginBottom: '1rem', listStyleType: 'disc'}} {...props} />,
                           ol: ({node, ...props}) => <ol style={{color: 'var(--color-text-primary)', marginLeft: '1.5rem', marginBottom: '1rem', listStyleType: 'decimal'}} {...props} />,
                           li: ({node, ...props}) => <li style={{color: 'var(--color-text-primary)', marginBottom: '0.5rem'}} {...props} />,
-                          code: ({node, inline, ...props}) => 
-                            inline 
-                              ? <code style={{backgroundColor: 'rgba(99, 102, 241, 0.1)', padding: '0.2em 0.4em', borderRadius: '3px', color: '#60A5FA', fontSize: '0.9em'}} {...props} />
-                              : <code style={{display: 'block', backgroundColor: 'var(--color-bg-tertiary)', padding: '1rem', borderRadius: '0.5rem', color: 'var(--color-text-primary)', fontSize: '0.9em', overflowX: 'auto', marginBottom: '1rem'}} {...props} />,
-                          strong: ({node, ...props}) => <strong style={{color: 'var(--color-primary)', fontWeight: 'bold'}} {...props} />,
+                          pre: ({node, ...props}) => <pre className="lesson-code" {...props} />,
+                          code: ({node, ...props}) => <code className="lesson-code" {...props} />,
+                          strong: ({node, ...props}) => <strong style={{color: 'var(--s-accent-ink)', fontWeight: 'bold'}} {...props} />,
                           em: ({node, ...props}) => <em style={{color: 'var(--color-text-secondary)', fontStyle: 'italic'}} {...props} />,
                           blockquote: ({node, ...props}) => <blockquote style={{borderLeft: '4px solid var(--color-primary)', paddingLeft: '1rem', marginLeft: '0', marginBottom: '1rem', color: 'var(--color-text-secondary)', fontStyle: 'italic'}} {...props} />,
                         }}
                       >
-                        {convertToMarkdown(lesson.content)}
+                        {toMarkdown(lesson.content)}
                       </ReactMarkdown>
                     </div>
 
@@ -564,13 +514,15 @@ export default function CourseDetails() {
           </div>
         </div>
 
+        </>}
+
         {/* Quiz Section */}
         {quiz && (
-          <div className="rounded-2xl p-8 border" style={{
+          <div className="rounded-2xl p-4 sm:p-8 border" style={{
             backgroundColor: 'var(--color-bg-elevated)',
             borderColor: 'var(--color-border-light)'
           }}>
-            {!takingQuiz ? (
+            {!isQuizRoute ? (
               <>
                 <div className="flex items-center justify-between mb-6">
                   <div>
@@ -580,7 +532,7 @@ export default function CourseDetails() {
                     </h2>
                     <p style={{ color: 'var(--color-text-secondary)' }}>{quiz.description}</p>
                     <div className="flex items-center gap-4 mt-3">
-                      <p style={{ color: 'var(--color-primary)' }}>
+                      <p style={{ color: 'var(--s-accent-ink)' }}>
                         <strong>Questions:</strong> {quiz.questions.length}
                       </p>
                       <p style={{ color: 'var(--color-success)' }}>
@@ -604,7 +556,7 @@ export default function CourseDetails() {
             ) : (
               <div>
                 <button
-                  onClick={() => setTakingQuiz(false)}
+                  onClick={() => navigate(`/course/${courseId}`)}
                   className="flex items-center gap-2 mb-6 transition"
                   style={{ color: 'var(--color-text-secondary)' }}
                   onMouseEnter={(e) => e.currentTarget.style.color = 'var(--color-text-primary)'}

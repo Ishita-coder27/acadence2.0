@@ -3,6 +3,7 @@ import { CheckCircle2, XCircle, Trophy, Award, Target, Lightbulb } from 'lucide-
 import axios from 'axios';
 import API_BASE_URL from '../config';
 import toast from 'react-hot-toast';
+import { celebrate } from '../suite/suite';
 
 const QuizTaker = ({ quiz, onComplete }) => {
   const [currentQuestion, setCurrentQuestion] = useState(0);
@@ -68,6 +69,7 @@ const QuizTaker = ({ quiz, onComplete }) => {
       
       setResults(response.data);
       setShowResults(true);
+      if (response.data.percentage >= 80) celebrate();
       
       
       // Call onComplete callback - parent will handle refreshing
@@ -82,95 +84,90 @@ const QuizTaker = ({ quiz, onComplete }) => {
     }
   };
 
-  const getAnswerClass = (option) =>
-    selectedAnswers[currentQuestion] === option
-      ? 'bg-blue-600 text-white border-blue-600'
-      : 'bg-gray-800 hover:bg-gray-700 text-white border-gray-600';
-
   if (showResults) {
     return (
-      <div className="max-w-2xl mx-auto p-6 animate-fadeIn">
-        <div className="bg-gradient-to-br from-blue-900/30 to-blue-800/30 rounded-2xl p-8 border border-blue-500/30">
+      <div className="max-w-2xl mx-auto sm:p-6 animate-fadeIn">
+        <div className="s-card">
           <div className="text-center mb-8">
             <div className="flex justify-center mb-4">
-              <Trophy className="text-yellow-400 w-16 h-16" />
+              <Trophy className="text-[var(--s-warn)] w-16 h-16" />
             </div>
-            <h2 className="text-3xl font-bold text-white mb-2">Quiz Completed!</h2>
-            <p className="text-gray-300">Here are your results</p>
+            <h2 className="text-3xl font-bold text-[var(--s-text)] mb-2">Quiz Completed!</h2>
+            <p className="text-[var(--s-muted)]">Here are your results</p>
           </div>
 
           <div className="grid grid-cols-2 gap-4 mb-6">
-            <div className="bg-gray-800/50 rounded-lg p-4 text-center">
+            <div className="bg-[var(--s-raised)] rounded-lg p-4 text-center">
               <div className="flex justify-center mb-2">
-                <Target className="text-blue-400 w-6 h-6" />
+                <Target className="text-[var(--s-accent-ink)] w-6 h-6" />
               </div>
-              <p className="text-gray-400 text-sm mb-1">Your Score</p>
-              <p className="text-3xl font-bold text-white">{results.percentage}%</p>
+              <p className="text-[var(--s-muted)] text-sm mb-1">Your Score</p>
+              <p className="text-3xl font-bold text-[var(--s-text)]">{results.percentage}%</p>
             </div>
-            <div className="bg-gray-800/50 rounded-lg p-4 text-center">
+            <div className="bg-[var(--s-raised)] rounded-lg p-4 text-center">
               <div className="flex justify-center mb-2">
-                <Award className="text-green-400 w-6 h-6" />
+                <Award className="text-[var(--s-good)] w-6 h-6" />
               </div>
-              <p className="text-gray-400 text-sm mb-1">Correct Answers</p>
-              <p className="text-3xl font-bold text-green-400">
+              <p className="text-[var(--s-muted)] text-sm mb-1">Correct Answers</p>
+              <p className="text-3xl font-bold text-[var(--s-good)]">
                 {results.correctAnswers}/{results.totalQuestions}
               </p>
             </div>
           </div>
 
           {results.pointsAwarded > 0 && (
-            <div className="bg-yellow-500/20 border border-yellow-500/30 rounded-lg p-4 mb-6 flex items-center justify-center gap-2">
-              <Award className="text-yellow-400 w-5 h-5" />
-              <p className="text-yellow-400 font-semibold">
+            <div className="bg-[var(--s-raised)] border border-[var(--s-line)] rounded-lg p-4 mb-6 flex items-center justify-center gap-2">
+              <Award className="text-[var(--s-warn)] w-5 h-5" />
+              <p className="text-[var(--s-warn)] font-semibold">
                 You earned {results.pointsAwarded} Learning Points!
               </p>
             </div>
           )}
 
           {results.alreadyCompleted && (
-            <div className="bg-blue-500/20 border border-blue-500/30 rounded-lg p-4 mb-6 text-center">
-              <p className="text-blue-400">
+            <div className="bg-[var(--s-raised)] border border-[var(--s-line)] rounded-lg p-4 mb-6 text-center">
+              <p className="text-[var(--s-accent-ink)]">
                 You've already completed this quiz before. Points are awarded only once.
               </p>
             </div>
           )}
 
           <div className="space-y-4 mb-6">
-            <h3 className="text-xl font-semibold text-white mb-4 flex items-center gap-2">
-              <Lightbulb className="w-6 h-6 text-blue-400" />
+            <h3 className="text-xl font-semibold text-[var(--s-text)] mb-4 flex items-center gap-2">
+              <Lightbulb className="w-6 h-6 text-[var(--s-accent-ink)]" />
               Review Answers
             </h3>
             {quiz.questions.map((question, index) => {
               const result = results.results[index];
               return (
-                <div key={index} className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
+                <div key={index} className="bg-[var(--s-raised)] rounded-lg p-4 border border-[var(--s-line)]">
                   <div className="flex items-start gap-3">
                     {result.isCorrect ? (
-                      <CheckCircle2 className="text-green-400 w-6 h-6 mt-1 flex-shrink-0" />
+                      <CheckCircle2 className="text-[var(--s-good)] w-6 h-6 mt-1 flex-shrink-0" />
                     ) : (
-                      <XCircle className="text-red-400 w-6 h-6 mt-1 flex-shrink-0" />
+                      <XCircle className="text-[var(--s-bad)] w-6 h-6 mt-1 flex-shrink-0" />
                     )}
                     <div className="flex-1">
-                      <p className="text-white font-medium mb-3">
+                      <p className="text-[var(--s-text)] font-medium mb-3">
                         {index + 1}. {question.ques}
                       </p>
                       <div className="space-y-2">
                         <p className="text-sm">
-                          <span className="text-gray-400">Your answer: </span>
-                          <span className={result.isCorrect ? 'text-green-400 font-semibold' : 'text-red-400 font-semibold'}>
+                          <span className="text-[var(--s-muted)]">Your answer: </span>
+                          <span className={result.isCorrect ? 'text-[var(--s-good)] font-semibold' : 'text-[var(--s-bad)] font-semibold'}>
                             {result.selectedAnswer}
                           </span>
                         </p>
                         {!result.isCorrect && (
                           <p className="text-sm">
-                            <span className="text-gray-400">Correct answer: </span>
-                            <span className="text-green-400 font-semibold">{result.correctAnswer}</span>
+                            <span className="text-[var(--s-muted)]">Correct answer: </span>
+                            <span className="text-[var(--s-good)] font-semibold">{result.correctAnswer}</span>
                           </p>
                         )}
                         {result.explanation && (
-                          <div className="flex items-start gap-2 mt-3 p-3 bg-blue-900/20 rounded-lg border border-blue-500/20">
-                            <Lightbulb className="w-4 h-4 text-blue-400 mt-0.5 flex-shrink-0" />
-                            <p className="text-sm text-blue-300">
+                          <div className="flex items-start gap-2 mt-3 p-3 bg-[var(--s-raised)] rounded-lg border border-[var(--s-line)]">
+                            <Lightbulb className="w-4 h-4 text-[var(--s-accent-ink)] mt-0.5 flex-shrink-0" />
+                            <p className="text-sm text-[var(--s-text)]">
                               {result.explanation}
                             </p>
                           </div>
@@ -190,7 +187,7 @@ const QuizTaker = ({ quiz, onComplete }) => {
               setSelectedAnswers({});
               setResults(null);
             }}
-            className="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white py-3 rounded-lg font-semibold hover:from-blue-700 hover:to-blue-800 transition-all"
+            className="w-full s-btn transition-all"
           >
             Take Quiz Again
           </button>
@@ -203,16 +200,16 @@ const QuizTaker = ({ quiz, onComplete }) => {
   const progress = ((currentQuestion + 1) / quiz.questions.length) * 100;
 
   return (
-    <div className="max-w-3xl mx-auto p-6">
+    <div className="max-w-3xl mx-auto sm:p-6">
       {/* Progress Bar */}
       <div className="mb-6">
-        <div className="flex justify-between text-sm text-gray-400 mb-2">
+        <div className="flex justify-between text-sm text-[var(--s-muted)] mb-2">
           <span>Question {currentQuestion + 1} of {quiz.questions.length}</span>
           <span>{Math.round(progress)}% Complete</span>
         </div>
-        <div className="h-2 bg-gray-800 rounded-full overflow-hidden">
+        <div className="h-2 bg-[var(--s-raised)] rounded-full overflow-hidden">
           <div
-            className="h-full bg-gradient-to-r from-blue-600 to-blue-700 transition-all duration-300"
+            className="h-full bg-[var(--s-accent)] transition-all duration-300"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -221,9 +218,9 @@ const QuizTaker = ({ quiz, onComplete }) => {
       {/* Question Card */}
       <div
         key={currentQuestion}
-        className="bg-gray-900/50 rounded-2xl p-8 border border-gray-700 mb-6 animate-slideIn"
+        className="bg-[var(--s-raised)] rounded-2xl p-5 sm:p-8 border border-[var(--s-line)] mb-6 animate-slideIn"
       >
-          <h3 className="text-2xl font-semibold text-white mb-6">
+          <h3 className="text-2xl font-semibold text-[var(--s-text)] mb-6">
             {question.ques}
           </h3>
 
@@ -232,16 +229,11 @@ const QuizTaker = ({ quiz, onComplete }) => {
               <button
                 key={index}
                 onClick={() => handleAnswerSelect(option)}
-                className={`w-full text-left p-4 rounded-lg border-2 transition-all duration-200 ${getAnswerClass(
-                  option
-                )}`}
+                aria-pressed={selectedAnswers[currentQuestion] === option}
+                className={`quiz-option${selectedAnswers[currentQuestion] === option ? " picked" : ""}`}
               >
-                <div className="flex items-center gap-3">
-                  <span className="flex-shrink-0 w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center text-sm font-semibold">
-                    {String.fromCharCode(65 + index)}
-                  </span>
-                  <span className="flex-1">{option}</span>
-                </div>
+                <b>{String.fromCharCode(65 + index)}</b>
+                <span>{option}</span>
               </button>
             ))}
           </div>
@@ -252,7 +244,7 @@ const QuizTaker = ({ quiz, onComplete }) => {
         <button
           onClick={handlePrevious}
           disabled={currentQuestion === 0}
-          className="px-6 py-3 bg-gray-800 text-white rounded-lg font-semibold hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+          className="px-6 py-3 bg-[var(--s-raised)] text-[var(--s-text)] rounded-lg font-semibold hover:bg-[var(--s-raised)] disabled:opacity-50 disabled:cursor-not-allowed transition-all"
         >
           Previous
         </button>
@@ -267,7 +259,7 @@ const QuizTaker = ({ quiz, onComplete }) => {
                   ? 'bg-blue-600 w-8'
                   : selectedAnswers[index]
                   ? 'bg-green-600'
-                  : 'bg-gray-600'
+                  : 'bg-[var(--s-raised)]'
               }`}
             />
           ))}
@@ -277,14 +269,14 @@ const QuizTaker = ({ quiz, onComplete }) => {
           <button
             onClick={handleSubmit}
             disabled={isSubmitting}
-            className="px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-lg font-semibold hover:from-blue-700 hover:to-blue-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+            className="px-6 py-3 s-btn disabled:opacity-50 disabled:cursor-not-allowed transition-all"
           >
             {isSubmitting ? 'Submitting...' : 'Submit Quiz'}
           </button>
         ) : (
           <button
             onClick={handleNext}
-            className="px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-lg font-semibold hover:from-blue-700 hover:to-blue-800 transition-all"
+            className="px-6 py-3 s-btn transition-all"
           >
             Next
           </button>

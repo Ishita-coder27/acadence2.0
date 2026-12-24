@@ -132,12 +132,9 @@ export default function Progress() {
       {/* Header */}
       <header className="mb-10">
         <h1 className="text-4xl font-extrabold mb-2 flex items-center gap-3" style={{ 
-          background: 'var(--gradient-primary)', 
-          WebkitBackgroundClip: 'text', 
-          WebkitTextFillColor: 'transparent',
-          backgroundClip: 'text'
+          color: 'var(--color-text-primary)'
         }}>
-          <FaChartLine style={{ color: 'var(--color-primary)' }} /> Your Progress
+          <FaChartLine style={{ color: 'var(--s-accent-ink)' }} /> Your Progress
         </h1>
         <p className="text-lg" style={{ color: 'var(--color-text-secondary)' }}>
           Keep going {user?.name || "Learner"}! Here's how far you've come
@@ -146,7 +143,7 @@ export default function Progress() {
 
       {loading ? (
         <div className="flex items-center justify-center py-20">
-          <FaSpinner className="text-6xl animate-spin" style={{ color: 'var(--color-primary)' }} />
+          <FaSpinner className="text-6xl animate-spin" style={{ color: 'var(--s-accent-ink)' }} />
         </div>
       ) : (
         <>
@@ -176,7 +173,7 @@ export default function Progress() {
           {/* Course Progress */}
           <section className="mb-12">
             <h2 className="text-2xl font-bold mb-6 flex items-center gap-2" style={{ color: 'var(--color-text-primary)' }}>
-              <FaBookOpen style={{ color: 'var(--color-primary)' }} /> Course Progress
+              <FaBookOpen style={{ color: 'var(--s-accent-ink)' }} /> Course Progress
             </h2>
             {courses.length === 0 ? (
               <div className="p-8 rounded-2xl shadow-lg border text-center" style={{

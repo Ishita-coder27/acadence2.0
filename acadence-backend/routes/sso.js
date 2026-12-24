@@ -77,8 +77,8 @@ router.post("/redeem", authLimiter, async (req, res) => {
       id: user._id.toString(),
       email: user.email,
       name: user.name,
-      // For the app's server only: lets it read or save this learner's resumes.
-      ...(app.usesResumes && { token: signAppToken(user._id, String(name)) }),
+      // For the app's server only. What it may do with it depends on the app.
+      token: signAppToken(user._id, String(name)),
     });
   } catch (error) {
     console.error("SSO redeem failed:", error.message);

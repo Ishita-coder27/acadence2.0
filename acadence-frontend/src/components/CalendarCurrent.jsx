@@ -110,7 +110,7 @@ const CalendarCurrent = ({ activityLog = [] }) => {
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.95 }}
           onClick={handlePrevMonth}
-          className="p-0.5 rounded hover:bg-opacity-80 transition-colors"
+          className="p-0.5 rounded transition-colors"
           style={{ backgroundColor: "var(--color-bg-tertiary)" }}
         >
           <ChevronLeft className="w-3 h-3" style={{ color: "var(--color-text-primary)" }} />
@@ -124,7 +124,7 @@ const CalendarCurrent = ({ activityLog = [] }) => {
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.95 }}
           onClick={handleNextMonth}
-          className="p-0.5 rounded hover:bg-opacity-80 transition-colors"
+          className="p-0.5 rounded transition-colors"
           style={{ backgroundColor: "var(--color-bg-tertiary)" }}
         >
           <ChevronRight className="w-3 h-3" style={{ color: "var(--color-text-primary)" }} />
@@ -189,7 +189,7 @@ const CalendarCurrent = ({ activityLog = [] }) => {
                 transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
                 className="absolute top-0 right-0"
               >
-                <Check className="w-2 h-2 text-white" />
+                <Check className="w-2 h-2 text-[var(--s-on-accent)]" />
               </motion.div>
             )}
           </motion.div>

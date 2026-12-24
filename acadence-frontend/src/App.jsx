@@ -1,10 +1,9 @@
 // src/App.jsx
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
-import Login from "./pages/Login";
-import Signup from "./pages/Signup";
+import AuthForm from "./components/AuthForm";
 import ForgotPassword from "./pages/ForgotPassword";
 import DashboardLayout from "./pages/DashboardLayout";
 import Dashboard from "./pages/Dashboard";
@@ -13,8 +12,14 @@ import AllCourses from "./pages/AllCourses";
 import CourseDetails from "./pages/CourseDetails";
 import Progress from "./pages/Progress";
 import Settings from "./pages/Settings";
+import OpenApp from "./pages/OpenApp";
 import ProtectedRoute from "./components/ProtectedRoute";
+
+// Forms where the app switcher would sit on top of the buttons
+const TUCKED = ["/login", "/signup", "/forgot-password"];
+
 export default function App() {
+  const { pathname } = useLocation();
   return (
     <>
       {/* ✅ Navbar is always visible */}
@@ -23,9 +28,10 @@ export default function App() {
       <Routes>
         {/* Public routes */}
         <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<Signup />} />
+        <Route path="/login" element={<AuthForm key="login" mode="login" />} />
+        <Route path="/signup" element={<AuthForm key="signup" mode="signup" />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/open/:app" element={<ProtectedRoute><OpenApp /></ProtectedRoute>} />
 
         {/* ✅ Protected Course Details route (outside dashboard layout for full width) */}
         <Route
@@ -42,7 +48,7 @@ export default function App() {
           path="/course/:courseId/quiz"
           element={
             <ProtectedRoute>
-              <CourseDetails showQuizOnly={true} />
+              <CourseDetails />
             </ProtectedRoute>
           }
         />
@@ -64,8 +70,8 @@ export default function App() {
         </Route>
       </Routes>
 
-      {/* ✅ Toast container */}
-      <Toaster position="top-right" toastOptions={{ duration: 3000 }} />
+      <suite-dock app="acadence" tucked={TUCKED.includes(pathname) || undefined} />
+      <Toaster position="top-right" toastOptions={{ duration: 3000, className: "suite-toast" }} />
     </>
   );
 }

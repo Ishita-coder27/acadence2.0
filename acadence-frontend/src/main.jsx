@@ -3,16 +3,18 @@ import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import { AuthProvider } from "./context/AuthContext";
-import { AppLauncherProvider } from "./context/AppLauncherContext";
+import { startSuite } from "./suite/suite";
 import "./index.css";
+import "./suite/suite.css";
+import "./app.css";
+
+startSuite("acadence");
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <BrowserRouter>
       <AuthProvider>
-        <AppLauncherProvider>
-          <App />
-        </AppLauncherProvider>
+        <App />
       </AuthProvider>
     </BrowserRouter>
   </React.StrictMode>

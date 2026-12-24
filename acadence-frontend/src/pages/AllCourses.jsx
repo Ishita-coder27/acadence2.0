@@ -303,12 +303,12 @@ export default function Courses() {
   };
 
   return (
-    <div className="min-h-screen pt-16 pb-12 px-6" style={{ backgroundColor: 'var(--color-bg-primary)', color: 'var(--color-text-primary)' }}>
+    <div className="min-h-screen pt-16 pb-12 px-6" style={{ color: 'var(--color-text-primary)' }}>
       <div className="max-w-7xl mx-auto">
         {/* Header with Generate Button */}
         <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-10">
           <div>
-            <h1 className="text-4xl font-bold mb-2" style={{ color: 'var(--color-primary)' }}>All Courses</h1>
+            <h1 className="text-4xl font-bold mb-2">All Courses</h1>
             <p style={{ color: 'var(--color-text-secondary)' }}>
               Browse from our top-rated courses and start learning
             </p>
@@ -361,7 +361,7 @@ export default function Courses() {
                 </div>
 
                 <div className="mt-3 flex items-center gap-3">
-                  <span className="font-bold" style={{ color: 'var(--color-primary)' }}>{course.price}</span>
+                  <span className="font-bold" style={{ color: 'var(--s-accent-ink)' }}>{course.price}</span>
                   <span className="line-through text-sm" style={{ color: 'var(--color-text-tertiary)' }}>
                     {course.oldPrice}
                   </span>

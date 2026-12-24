@@ -2,126 +2,57 @@
 
 /* ===== DESIGN SYSTEM - MODERN MINIMAL PALETTE ===== */
 :root {
-  /* Base Colors - Soft Dark Theme (Easy on Eyes) */
-  --color-bg-primary: #1A1D29;        /* Deep navy blue */
-  --color-bg-secondary: #13151F;      /* Darker navy */
-  --color-bg-tertiary: #23263A;       /* Lighter navy panel */
-  --color-bg-elevated: #20233A;       /* Elevated cards */
-  
-  /* Text Colors - Soft & Readable */
-  --color-text-primary: #E8E9F3;      /* Soft white */
-  --color-text-secondary: #B8BACF;    /* Muted lavender gray */
-  --color-text-tertiary: #8B8EA3;     /* Light gray */
-  --color-text-muted: #6B6E84;        /* Very soft gray */
-  --color-text-inverse: #13151F;      /* Dark for light backgrounds */
-  
-  /* Brand Colors - Professional Blue & Cyan (Modern & Clean) */
-  --color-primary: #2563EB;           /* Professional blue - balanced */
-  --color-primary-hover: #1D4ED8;     /* Deeper blue hover */
-  --color-primary-light: #1E3A8A;     /* Dark blue tint */
-  --color-primary-dark: #1E40AF;      /* Deep blue */
-  
-  --color-secondary: #22D3EE;         /* Brighter cyan */
-  --color-secondary-hover: #06B6D4;   /* Medium cyan */
-  --color-secondary-light: #164E63;   /* Dark cyan tint */
-  --color-secondary-dark: #0891B2;    /* Deep cyan */
-  
-  /* Accent & Status Colors */
-  --color-accent: #3B82F6;            /* Balanced blue accent */
-  --color-accent-hover: #2563EB;
-  
-  --color-success: #10B981;           /* Fresh green */
-  --color-success-light: #1A3A2E;
-  --color-warning: #F59E0B;           /* Warm amber */
-  --color-warning-light: #3A2817;
-  --color-error: #EF4444;             /* Soft red */
-  --color-error-light: #3A1A1A;
-  --color-info: #3B82F6;              /* Blue */
-  --color-info-light: #1E3A5F;
-  
-  /* Border & Divider Colors - Subtle */
-  --color-border-light: #2D3144;      /* Subtle border */
-  --color-border-medium: #3D4058;     /* Medium border */
-  --color-border-dark: #4D5066;       /* Visible border */
-  
-  /* Shadows - Soft & Deep */
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.3);
-  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.6), 0 10px 10px -5px rgba(0, 0, 0, 0.4);
-  --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
-  
-  /* Gradient Colors - Professional & Modern */
-  --gradient-primary: linear-gradient(135deg, #2563EB 0%, #3B82F6 100%);
-  --gradient-secondary: linear-gradient(135deg, #22D3EE 0%, #2563EB 100%);
-  --gradient-soft: linear-gradient(135deg, #1E3A8A 0%, #1E40AF 100%);
-  --gradient-warm: linear-gradient(135deg, #20233A 0%, #1A1D29 100%);
-  --gradient-vibrant: linear-gradient(135deg, #2563EB 0%, #22D3EE 100%);
-  
-  /* Spacing System */
+  --color-bg-primary: var(--s-surface);
+  --color-bg-secondary: var(--s-bg);
+  --color-bg-tertiary: var(--s-raised);
+  --color-bg-elevated: var(--s-surface);
+  --color-text-primary: var(--s-text);
+  --color-text-secondary: var(--s-muted);
+  --color-text-tertiary: var(--s-muted);
+  --color-text-muted: var(--s-muted);
+  --color-text-inverse: var(--s-on-accent);
+  --color-primary: var(--s-accent);
+  --color-primary-hover: var(--s-accent-deep);
+  --color-primary-light: color-mix(in srgb, var(--s-accent) 20%, var(--s-surface));
+  --color-primary-dark: var(--s-accent-deep);
+  --color-secondary: var(--app-codevanta);
+  --color-secondary-hover: var(--app-codevanta);
+  --color-secondary-light: color-mix(in srgb, var(--app-codevanta) 20%, var(--s-surface));
+  --color-accent: var(--s-accent);
+  --color-accent-hover: var(--s-accent-deep);
+  --color-success: var(--s-good);
+  --color-success-light: color-mix(in srgb, var(--s-good) 16%, var(--s-surface));
+  --color-warning: var(--s-warn);
+  --color-warning-light: color-mix(in srgb, var(--s-warn) 16%, var(--s-surface));
+  --color-error: var(--s-bad);
+  --color-error-light: color-mix(in srgb, var(--s-bad) 14%, var(--s-surface));
+  --color-info: var(--app-resume);
+  --color-info-light: color-mix(in srgb, var(--app-resume) 20%, var(--s-surface));
+  --color-border-light: var(--s-line);
+  --color-border-medium: var(--s-line);
+  --color-border-dark: var(--s-muted);
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-xl: none;
+  --shadow-2xl: 0 24px 60px rgb(10 5 30 / 0.3);
+  --gradient-primary: linear-gradient(var(--s-accent), var(--s-accent));
+  --gradient-secondary: var(--gradient-primary);
+  --gradient-soft: linear-gradient(var(--s-raised), var(--s-raised));
+  --gradient-warm: var(--gradient-soft);
+  --gradient-vibrant: var(--gradient-primary);
   --spacing-xs: 0.25rem;
   --spacing-sm: 0.5rem;
   --spacing-md: 1rem;
   --spacing-lg: 1.5rem;
-  --spacing-xl: 2rem;
-  --spacing-2xl: 3rem;
-  
-  /* Border Radius - Smooth & Modern */
   --radius-sm: 0.5rem;
   --radius-md: 0.75rem;
   --radius-lg: 1rem;
   --radius-xl: 1.25rem;
   --radius-2xl: 1.75rem;
   --radius-full: 9999px;
-  
-  /* Typography */
-  --font-family-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
-  --font-family-mono: 'Fira Code', 'Courier New', monospace;
-}
-
-/* ===== LIGHT MODE THEME ===== */
-[data-theme="light"] {
-  /* Base Colors - Soft Beige/Cream Theme (Easy on Eyes) */
-  --color-bg-primary: #F5F1E8;        /* Soft beige */
-  --color-bg-secondary: #EBE6DC;      /* Light taupe */
-  --color-bg-tertiary: #E4DED1;       /* Warm cream */
-  --color-bg-elevated: #FAF8F3;       /* Elevated cream */
-  
-  /* Text Colors */
-  --color-text-primary: #2C2416;      /* Warm dark brown */
-  --color-text-secondary: #4A4032;    /* Medium brown */
-  --color-text-tertiary: #6B5D4F;     /* Light brown */
-  --color-text-muted: #9B8E7E;        /* Soft brown */
-  --color-text-inverse: #FFFFFF;      /* White for dark backgrounds */
-  
-  /* Brand Colors remain the same but adjust light versions */
-  --color-primary-light: #DBEAFE;     /* Light blue tint */
-  --color-secondary-light: #CFFAFE;   /* Light cyan tint */
-  
-  /* Status Colors Light */
-  --color-success-light: #D1FAE5;
-  --color-warning-light: #FEF3C7;
-  --color-error-light: #FEE2E2;
-  --color-info-light: #DBEAFE;
-  
-  /* Border & Divider Colors */
-  --color-border-light: #DDD6C8;      /* Subtle beige border */
-  --color-border-medium: #CFC5B3;     /* Medium beige border */
-  --color-border-dark: #BFB5A3;       /* Visible beige border */
-  
-  /* Shadows - Lighter with warm tint */
-  --shadow-sm: 0 1px 2px 0 rgba(44, 36, 22, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(44, 36, 22, 0.08), 0 2px 4px -1px rgba(44, 36, 22, 0.04);
-  --shadow-lg: 0 10px 15px -3px rgba(44, 36, 22, 0.08), 0 4px 6px -2px rgba(44, 36, 22, 0.04);
-  --shadow-xl: 0 20px 25px -5px rgba(44, 36, 22, 0.08), 0 10px 10px -5px rgba(44, 36, 22, 0.03);
-  --shadow-2xl: 0 25px 50px -12px rgba(44, 36, 22, 0.15);
-  
-  /* Gradients for light mode - Better contrast */
-  --gradient-primary: linear-gradient(135deg, #2563EB 0%, #3B82F6 100%);
-  --gradient-secondary: linear-gradient(135deg, #22D3EE 0%, #2563EB 100%);
-  --gradient-soft: linear-gradient(135deg, #FAF8F3 0%, #DBEAFE 100%);
-  --gradient-warm: linear-gradient(135deg, #FAF8F3 0%, #F5F1E8 100%);
-  --gradient-vibrant: linear-gradient(135deg, #2563EB 0%, #22D3EE 100%);
+  --font-family-sans: var(--s-body);
+  --font-family-mono: var(--s-mono);
 }
 
 /* ===== TAILWIND CUSTOM UTILITIES ===== */
@@ -140,8 +71,8 @@
   .text-inverse { color: var(--color-text-inverse); }
   
   /* Brand Colors */
-  .text-brand { color: var(--color-primary); }
-  .bg-brand { background-color: var(--color-primary); }
+  .text-brand { color: var(--s-accent-ink); }
+  .bg-brand { background-color: var(--s-accent-ink); }
   .bg-brand-hover:hover { background-color: var(--color-primary-hover); }
   .bg-brand-light { background-color: var(--color-primary-light); }
   
@@ -255,7 +186,7 @@ html {
 
 .lesson-content h2 {
   font-size: 1.5rem;
-  color: var(--color-primary);
+  color: var(--s-accent-ink);
 }
 
 .lesson-content h3 {
@@ -326,11 +257,11 @@ html {
 
 .lesson-content em {
   font-style: italic;
-  color: var(--color-primary);
+  color: var(--s-accent-ink);
 }
 
 .lesson-content a {
-  color: var(--color-primary);
+  color: var(--s-accent-ink);
   text-decoration: underline;
   transition: color 0.2s;
 }
@@ -399,7 +330,7 @@ html {
 
 .btn-outline {
   background: transparent;
-  color: var(--color-primary);
+  color: var(--s-accent-ink);
   border: 2px solid var(--color-primary);
   padding: var(--spacing-sm) var(--spacing-lg);
   border-radius: var(--radius-md);
@@ -466,7 +397,7 @@ html {
 }
 
 .lesson-content a {
-  color: var(--color-primary);
+  color: var(--s-accent-ink);
   text-decoration: underline;
 }
 
@@ -485,3 +416,5 @@ html {
   color: var(--color-text-secondary);
   font-style: italic;
 }
+
+h1, h2 { font-family: var(--s-display); letter-spacing: -0.02em; }

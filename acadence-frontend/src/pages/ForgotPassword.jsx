@@ -94,7 +94,7 @@ export default function ForgotPassword() {
           className="flex items-center gap-2 mb-6 text-sm transition-colors"
           style={{ color: "var(--color-text-secondary)" }}
           onMouseEnter={(e) =>
-            (e.currentTarget.style.color = "var(--color-primary)")
+            (e.currentTarget.style.color = "var(--s-accent-ink)")
           }
           onMouseLeave={(e) =>
             (e.currentTarget.style.color = "var(--color-text-secondary)")
@@ -109,10 +109,7 @@ export default function ForgotPassword() {
           <h1
             className="text-3xl font-bold mb-2"
             style={{
-              background: "var(--gradient-primary)",
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent",
-              backgroundClip: "text",
+              color: 'var(--color-text-primary)'
             }}
           >
             Forgot Password
@@ -167,12 +164,7 @@ export default function ForgotPassword() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 rounded-lg font-semibold text-white transition-all shadow-lg"
-              style={{
-                background: loading
-                  ? "var(--color-border-light)"
-                  : "var(--gradient-primary)",
-              }}
+              className="s-btn w-full"
             >
               {loading ? "Sending..." : "Send Reset Code"}
             </button>
@@ -309,12 +301,7 @@ export default function ForgotPassword() {
               <button
                 type="submit"
                 disabled={loading}
-                className="flex-1 py-3 rounded-lg font-semibold text-white transition-all shadow-lg"
-                style={{
-                  background: loading
-                    ? "var(--color-border-light)"
-                    : "var(--gradient-primary)",
-                }}
+                className="s-btn flex-1"
               >
                 {loading ? "Resetting..." : "Reset Password"}
               </button>

@@ -35,7 +35,7 @@ export default function Chatbot() {
           <h1 className="text-3xl font-bold bg-gradient-to-r from-indigo-400 to-blue-400 bg-clip-text text-transparent">
             Chat Assistant 💬
           </h1>
-          <p className="text-gray-300">Ask me anything about your courses, progress, or topics!</p>
+          <p className="text-[var(--s-muted)]">Ask me anything about your courses, progress, or topics!</p>
         </header>
 
         {/* Chatbox */}
@@ -53,7 +53,7 @@ export default function Chatbot() {
                   className={`px-4 py-2 rounded-2xl max-w-xs text-sm ${
                     msg.from === "user"
                       ? "bg-gradient-to-r from-indigo-500 to-blue-600 text-white"
-                      : "bg-slate-700 text-gray-200"
+                      : "bg-slate-700 text-[var(--s-muted)]"
                   }`}
                 >
                   {msg.text}

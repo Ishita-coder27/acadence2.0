@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { createPortal } from "react-dom";
 import { FaTimes, FaRobot, FaSpinner } from "react-icons/fa";
 
 export default function GenerateCourseDialog({ isOpen, onClose, onGenerate, isGenerating, suggestion }) {
@@ -40,7 +41,8 @@ export default function GenerateCourseDialog({ isOpen, onClose, onGenerate, isGe
 
   if (!isOpen) return null;
 
-  return (
+  // Placed on the page itself, because it can open while the page is still sliding in
+  return createPortal(
     <div
       className="fixed inset-0 flex items-center justify-center z-50 p-4"
       style={{ backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)', backgroundColor: 'transparent' }}
@@ -65,7 +67,7 @@ export default function GenerateCourseDialog({ isOpen, onClose, onGenerate, isGe
 
         {/* Header */}
         <div className="flex items-center gap-3 mb-6">
-          <FaRobot className="text-3xl" style={{ color: "var(--color-primary)" }} />
+          <FaRobot className="text-3xl" style={{ color: "var(--s-accent-ink)" }} />
           <div>
             <h2 className="text-2xl font-bold" style={{ color: "var(--color-text-primary)" }}>
               Generate AI Course
@@ -219,6 +221,7 @@ export default function GenerateCourseDialog({ isOpen, onClose, onGenerate, isGe
           animation: scale-in 0.2s ease-out;
         }
       `}</style>
-    </div>
+    </div>,
+    document.body
   );
 }

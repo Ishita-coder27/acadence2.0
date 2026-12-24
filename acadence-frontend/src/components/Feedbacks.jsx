@@ -20,7 +20,7 @@ export default function Feedbacks() {
   ];
 
   return (
-    <section className="py-16 px-6 lg:px-20 bg-gray-100 text-gray-900">
+    <section className="py-16 px-6 lg:px-20 bg-gray-100 text-[var(--s-muted)]">
       <h2 className="text-3xl font-bold text-center mb-12">
         What Our Learners Say
       </h2>
@@ -28,13 +28,13 @@ export default function Feedbacks() {
         {feedbacks.map((fb, i) => (
           <div
             key={i}
-            className="bg-gray-100 border border-gray-200 p-6 rounded-xl shadow-sm hover:shadow-md transition"
+            className="bg-gray-100 border border-[var(--s-line)] p-6 rounded-xl shadow-sm hover:shadow-md transition"
           >
             <span className="text-4xl text-indigo-500 font-serif">“</span>
-            <p className="mt-4 text-gray-700">{fb.text}</p>
+            <p className="mt-4 text-[var(--s-muted)]">{fb.text}</p>
 
             <div className="mt-6">
-              <h4 className="font-semibold text-gray-900">{fb.name}</h4>
+              <h4 className="font-semibold text-[var(--s-muted)]">{fb.name}</h4>
               <p className="text-sm text-indigo-600">{fb.role}</p>
             </div>
           </div>

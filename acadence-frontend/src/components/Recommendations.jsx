@@ -43,7 +43,7 @@ export default function Recommendations({ items = [], loading = false, onStart }
           <div className="flex items-start justify-between gap-4">
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-2">
-                <FaBook style={{ color: 'var(--color-primary)' }} />
+                <FaBook style={{ color: 'var(--s-accent-ink)' }} />
                 <h4 className="font-bold text-lg" style={{ color: 'var(--color-text-primary)' }}>
                   {course.title}
                 </h4>
@@ -81,7 +81,7 @@ export default function Recommendations({ items = [], loading = false, onStart }
               <div className="flex items-start gap-2 p-2 rounded-lg" style={{
                 backgroundColor: 'var(--color-primary-light)'
               }}>
-                <FaLightbulb className="mt-1 flex-shrink-0" style={{ color: 'var(--color-primary)' }} />
+                <FaLightbulb className="mt-1 flex-shrink-0" style={{ color: 'var(--s-accent-ink)' }} />
                 <p className="text-xs italic" style={{ color: 'var(--color-text-primary)' }}>
                   {course.reason}
                 </p>

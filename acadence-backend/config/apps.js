@@ -11,7 +11,6 @@ export const APPS = {
   voca: {
     url: () => clean(process.env.VOCA_URL) || "https://mockinterviewerai.netlify.app",
     secret: () => process.env.VOCA_SSO_SECRET,
-    usesResumes: true,
     link: (base, code) => `${base}/sso#code=${code}`,
   },
   resume: {
@@ -19,7 +18,6 @@ export const APPS = {
       clean(process.env.RESUME_URL) ||
       "https://resumeanalyzergit-vlkyxcbk6tkehnc5yf5bcd.streamlit.app",
     secret: () => process.env.RESUME_SSO_SECRET,
-    usesResumes: true,
     // Streamlit runs on the server and can only read the query string.
     link: (base, code) => `${base}/?code=${code}`,
   },

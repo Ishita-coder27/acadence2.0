@@ -137,10 +137,7 @@ export default function Settings() {
           <h1
             className="text-3xl font-bold mb-2"
             style={{
-              background: "var(--gradient-primary)",
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent",
-              backgroundClip: "text",
+              color: 'var(--color-text-primary)'
             }}
           >
             Settings
@@ -162,7 +159,7 @@ export default function Settings() {
           }}
         >
           <div className="flex items-center gap-2 mb-4">
-            <FaUser style={{ color: "var(--color-primary)" }} />
+            <FaUser style={{ color: "var(--s-accent-ink)" }} />
             <h2
               className="text-lg font-semibold"
               style={{ color: "var(--color-text-primary)" }}
@@ -192,7 +189,7 @@ export default function Settings() {
                 style={{
                   backgroundColor: "var(--color-primary)",
                   borderColor: "var(--color-bg-elevated)",
-                  color: "white",
+                  color: "var(--s-on-accent)",
                 }}
               >
                 <FaCamera />
@@ -225,7 +222,7 @@ export default function Settings() {
                   <button
                     onClick={() => setVerifying(true)}
                     className="ml-2 font-medium underline"
-                    style={{ color: "var(--color-primary)" }}
+                    style={{ color: "var(--s-accent-ink)" }}
                   >
                     Verify email
                   </button>
@@ -248,12 +245,7 @@ export default function Settings() {
                   <button
                     onClick={handlePhotoUpload}
                     disabled={uploadingPhoto}
-                    className="px-4 py-2 rounded-lg font-semibold text-white transition-all flex items-center gap-2"
-                    style={{
-                      background: uploadingPhoto
-                        ? "var(--color-border-light)"
-                        : "var(--gradient-primary)",
-                    }}
+                    className="s-btn small"
                   >
                     <FaUpload />
                     {uploadingPhoto ? "Uploading..." : "Upload Photo"}
@@ -285,7 +277,7 @@ export default function Settings() {
         >
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <FaLock style={{ color: "var(--color-primary)" }} />
+              <FaLock style={{ color: "var(--s-accent-ink)" }} />
               <h2
                 className="text-lg font-semibold"
                 style={{ color: "var(--color-text-primary)" }}
@@ -298,7 +290,7 @@ export default function Settings() {
               className="px-4 py-2 rounded-lg font-medium transition-all border"
               style={{
                 borderColor: "var(--color-border-light)",
-                color: "var(--color-primary)",
+                color: "var(--s-accent-ink)",
                 backgroundColor: showPasswordSection ? "var(--color-primary-light)" : "transparent"
               }}
             >

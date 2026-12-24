@@ -5,6 +5,17 @@
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Acadence</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400..750&family=JetBrains+Mono:wght@400..600&display=swap" />
+    <script>
+      // Picks light or dark before anything is drawn: from the link, the last choice, or the device.
+      (function () {
+        var link = /[?#&]theme=(dark|light)\b/.exec(location.href), saved = null;
+        try { saved = localStorage.getItem("suite-theme"); } catch (e) {}
+        document.documentElement.dataset.theme = (link && link[1]) || saved || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
