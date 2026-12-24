@@ -11,7 +11,6 @@ const QuizTaker = ({ quiz, onComplete }) => {
   const [results, setResults] = useState(null);
   const [showResults, setShowResults] = useState(false);
 
-  console.log('🎮 QuizTaker rendered - showResults:', showResults, 'results:', results);
 
   const handleAnswerSelect = (answer) => {
     setSelectedAnswers({
@@ -66,14 +65,10 @@ const QuizTaker = ({ quiz, onComplete }) => {
         }
       );
 
-      console.log('✅ Quiz submitted successfully!');
-      console.log('📊 Results:', response.data);
       
       setResults(response.data);
       setShowResults(true);
       
-      console.log('🎯 showResults set to:', true);
-      console.log('🎯 results state:', response.data);
       
       // Call onComplete callback - parent will handle refreshing
       if (onComplete) {
@@ -87,26 +82,10 @@ const QuizTaker = ({ quiz, onComplete }) => {
     }
   };
 
-  const getAnswerClass = (option) => {
-    if (!showResults) {
-      return selectedAnswers[currentQuestion] === option
-        ? 'bg-blue-600 text-white border-blue-600'
-        : 'bg-gray-800 hover:bg-gray-700 text-white border-gray-600';
-    }
-
-    // Show results
-    const question = quiz.questions[currentQuestion];
-    const isCorrectAnswer = option === question.correctAnswer;
-    const isSelected = selectedAnswers[currentQuestion] === option;
-
-    if (isCorrectAnswer) {
-      return 'bg-green-600 text-white border-green-600';
-    }
-    if (isSelected && !isCorrectAnswer) {
-      return 'bg-red-600 text-white border-red-600';
-    }
-    return 'bg-gray-800 text-gray-400 border-gray-600';
-  };
+  const getAnswerClass = (option) =>
+    selectedAnswers[currentQuestion] === option
+      ? 'bg-blue-600 text-white border-blue-600'
+      : 'bg-gray-800 hover:bg-gray-700 text-white border-gray-600';
 
   if (showResults) {
     return (
@@ -185,14 +164,14 @@ const QuizTaker = ({ quiz, onComplete }) => {
                         {!result.isCorrect && (
                           <p className="text-sm">
                             <span className="text-gray-400">Correct answer: </span>
-                            <span className="text-green-400 font-semibold">{question.correctAnswer}</span>
+                            <span className="text-green-400 font-semibold">{result.correctAnswer}</span>
                           </p>
                         )}
-                        {question.explanation && (
+                        {result.explanation && (
                           <div className="flex items-start gap-2 mt-3 p-3 bg-blue-900/20 rounded-lg border border-blue-500/20">
                             <Lightbulb className="w-4 h-4 text-blue-400 mt-0.5 flex-shrink-0" />
                             <p className="text-sm text-blue-300">
-                              {question.explanation}
+                              {result.explanation}
                             </p>
                           </div>
                         )}
@@ -213,7 +192,7 @@ const QuizTaker = ({ quiz, onComplete }) => {
             }}
             className="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white py-3 rounded-lg font-semibold hover:from-blue-700 hover:to-blue-800 transition-all"
           >
-            Review Questions Again
+            Take Quiz Again
           </button>
         </div>
       </div>
@@ -253,7 +232,6 @@ const QuizTaker = ({ quiz, onComplete }) => {
               <button
                 key={index}
                 onClick={() => handleAnswerSelect(option)}
-                disabled={showResults}
                 className={`w-full text-left p-4 rounded-lg border-2 transition-all duration-200 ${getAnswerClass(
                   option
                 )}`}
@@ -267,14 +245,6 @@ const QuizTaker = ({ quiz, onComplete }) => {
               </button>
             ))}
           </div>
-
-          {showResults && question.explanation && (
-            <div className="mt-4 p-4 bg-blue-900/30 border border-blue-500/30 rounded-lg">
-              <p className="text-blue-300">
-                <strong>Explanation:</strong> {question.explanation}
-              </p>
-            </div>
-          )}
         </div>
 
       {/* Navigation Buttons */}

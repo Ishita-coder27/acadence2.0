@@ -14,11 +14,9 @@ export default function Navbar() {
     return localStorage.getItem("theme") || "dark";
   });
   const [streak, setStreak] = useState(0);
-  const { user } = useContext(AuthContext);
+  const { user, token, logout } = useContext(AuthContext);
   const navigate = useNavigate();
   const location = useLocation();
-
-  const token = localStorage.getItem("token");
 
   // Apply theme on mount and when it changes
   useEffect(() => {
@@ -39,7 +37,8 @@ export default function Navbar() {
   };
 
   function handleLogout() {
-    localStorage.removeItem("token");
+    setOpen(false);
+    logout();
     toast.success("Logged out successfully");
     navigate("/login");
   }

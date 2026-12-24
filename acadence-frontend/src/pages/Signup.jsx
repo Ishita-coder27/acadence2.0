@@ -1,11 +1,10 @@
 import React, { useState, useContext } from "react";
 import { AuthContext } from "../context/AuthContext";
-import { useNavigate, Link } from "react-router-dom";
+import { Navigate, Link } from "react-router-dom";
 import toast from "react-hot-toast";
 
 export default function Signup() {
-  const { signup } = useContext(AuthContext);
-  const navigate = useNavigate();
+  const { signup, token } = useContext(AuthContext);
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [loading, setLoading] = useState(false);
 
@@ -58,7 +57,6 @@ export default function Signup() {
     try {
       const res = await signup(form.name, form.email, form.password);
       toast.success(res.message || "Signup successful!", { duration: 3000 });
-      setTimeout(() => navigate("/login"), 1500);
     } catch (err) {
       const errorMessage = err.response?.data?.message;
       
@@ -76,6 +74,9 @@ export default function Signup() {
       setLoading(false);
     }
   };
+
+  // Signing in (or already being signed in) goes straight to the dashboard.
+  if (token) return <Navigate to="/dashboard" replace />;
 
   return (
     <div className="min-h-screen pt-24 flex items-center justify-center" style={{ backgroundColor: 'var(--color-bg-secondary)' }}>

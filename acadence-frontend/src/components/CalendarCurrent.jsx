@@ -33,11 +33,8 @@ const CalendarCurrent = ({ activityLog = [] }) => {
   const hasActivity = (day, month, year) => {
     if (!activityLog || activityLog.length === 0) return false;
     
-    const dateStr = new Date(year, month, day).toISOString().split('T')[0];
-    return activityLog.some(log => {
-      const logDate = new Date(log.date).toISOString().split('T')[0];
-      return logDate === dateStr;
-    });
+    const dateStr = new Date(year, month, day).toDateString();
+    return activityLog.some(log => new Date(log.date).toDateString() === dateStr);
   };
 
   const generateCalendarDays = () => {
@@ -136,9 +133,9 @@ const CalendarCurrent = ({ activityLog = [] }) => {
 
       {/* Day Headers */}
       <div className="grid grid-cols-7 gap-0.5 mb-1">
-        {DAYS.map((day) => (
+        {DAYS.map((day, i) => (
           <div
-            key={day}
+            key={i}
             className="text-center text-[9px] font-medium py-0.5"
             style={{ color: "var(--color-text-secondary)" }}
           >

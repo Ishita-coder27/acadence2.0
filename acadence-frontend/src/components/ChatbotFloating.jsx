@@ -75,12 +75,12 @@ export default function ChatbotFloating() {
         }))
       };
 
-      console.log("Sending to backend:", contextData);
 
       // Send to backend API which will call Gemini
-      const response = await axios.post(`${API_BASE_URL}/api/chat`, contextData);
+      const response = await axios.post(`${API_BASE_URL}/api/chat`, contextData, {
+        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+      });
 
-      console.log("Got response from backend:", response.data);
 
       setIsTyping(false);
       setMessages((m) => [...m, {
@@ -97,6 +97,8 @@ export default function ChatbotFloating() {
       
       if (error.response?.status === 500) {
         errorMessage = "Server error. The AI service might be temporarily unavailable.";
+      } else if (error.response?.status === 429) {
+        errorMessage = error.response.data.message;
       } else if (error.response?.status === 400) {
         errorMessage = "Invalid request. Please try rephrasing your question.";
       } else if (error.code === 'ECONNREFUSED') {

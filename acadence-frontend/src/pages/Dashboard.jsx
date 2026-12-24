@@ -8,15 +8,9 @@ import ChatbotFloating from "../components/ChatbotFloating";
 import { AuthContext } from "../context/AuthContext";
 import CalendarCurrent from "../components/CalendarCurrent";
 import confetti from "canvas-confetti";
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-} from "recharts";
+import Recommendations from "../components/Recommendations";
+import { useAppLauncher } from "../context/AppLauncherContext";
+import { thisWeek } from "../lib/week";
 
 // ✅ Import Icons
 import { FaStar, FaClock, FaBookOpen, FaCheckCircle, FaTrophy, FaFire, FaSyncAlt } from "react-icons/fa";
@@ -24,6 +18,7 @@ import { FaStar, FaClock, FaBookOpen, FaCheckCircle, FaTrophy, FaFire, FaSyncAlt
 export default function Dashboard() {
   const { user, refreshUser } = useContext(AuthContext);
   const navigate = useNavigate();
+  const openApp = useAppLauncher();
   const [stats, setStats] = useState({
     points: 0,
     completed: 0,
@@ -41,30 +36,21 @@ export default function Dashboard() {
   const previousStreakRef = useRef(0);
   const [animatedProgress, setAnimatedProgress] = useState(0);
 
-  // Function to fetch AI-powered recommendations
-  const fetchRecommendations = async () => {
-    try {
-      setRecsLoading(true);
-      const userId = user?.id || user?._id;
-      
-      console.log("🎯 Fetching AI recommendations for user:", userId);
-      
-      if (userId) {
-        const response = await axios.get(
-          `${API_BASE_URL}/api/recommendations/${userId}`
-        );
-        
-        console.log("✅ AI Recommendations received:", response.data);
-        setRecs(response.data);
-      }
-    } catch (error) {
-      console.error("❌ Error fetching recommendations:", error);
-      // Set empty array on error
-      setRecs([]);
-    } finally {
-      setRecsLoading(false);
-    }
-  };
+  // AI-powered suggestions for what to learn next
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (!token) return;
+    let active = true;
+    setRecsLoading(true);
+    axios
+      .get(`${API_BASE_URL}/api/recommendations`, { headers: { Authorization: `Bearer ${token}` } })
+      .then(({ data }) => active && setRecs(data))
+      .catch((error) => console.error("Error fetching recommendations:", error.message))
+      .finally(() => active && setRecsLoading(false));
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Function to fetch stats
   const fetchUserStats = async () => {
@@ -395,20 +381,8 @@ export default function Dashboard() {
     return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
   }, [user]);
 
-  useEffect(() => {
-    axios
-      .get(`${API_BASE_URL}/api/recommendations`)
-      .then((r) => setRecs(r.data || sampleRecs()))
-      .catch(() => setRecs(sampleRecs()));
-  }, []);
-
-  function sampleRecs() {
-    return [
-      { id: "c1", title: "Advanced React Patterns", reason: "Matches your recent topics", score: 0.92 },
-      { id: "c2", title: "GraphQL: From Zero to Production", reason: "Popular with users like you", score: 0.86 },
-      { id: "c3", title: "Production-ready Node.js APIs", reason: "Complements current course", score: 0.81 },
-    ];
-  }
+  const week = thisWeek(streakData.activityLog);
+  const badges = user?.badges || {};
 
   return (
     <div className="p-6 pt-16 relative bg-secondary min-h-screen">
@@ -525,7 +499,7 @@ export default function Dashboard() {
 
             {/* CTA Button - Minimal */}
             <button 
-              onClick={() => window.open('https://resumeanalyzergit-vlkyxcbk6tkehnc5yf5bcd.streamlit.app/', '_blank')}
+              onClick={() => openApp('resume')}
               className="w-full py-2.5 px-4 rounded-lg font-medium text-sm transition-all duration-200 text-white"
               style={{ background: 'var(--color-primary)' }}
               onMouseEnter={(e) => e.currentTarget.style.background = 'var(--color-primary-hover)'}
@@ -573,7 +547,7 @@ export default function Dashboard() {
 
             {/* CTA Button - Minimal */}
             <button 
-              onClick={() => window.open('https://codevanta-orcin.vercel.app', '_blank')}
+              onClick={() => openApp('codevanta')}
               className="w-full py-2.5 px-4 rounded-lg font-medium text-sm transition-all duration-200 text-white"
               style={{ background: 'var(--color-secondary)' }}
               onMouseEnter={(e) => e.currentTarget.style.background = 'var(--color-secondary-hover)'}
@@ -621,7 +595,7 @@ export default function Dashboard() {
 
             {/* CTA Button - Minimal */}
             <button 
-              onClick={() => window.open('https://mockinterviewerai.netlify.app/', '_blank')}
+              onClick={() => openApp('voca')}
               className="w-full py-2.5 px-4 rounded-lg font-medium text-sm transition-all duration-200 text-white"
               style={{ background: 'var(--color-success)' }}
               onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(16, 185, 129, 0.85)'}
@@ -729,14 +703,14 @@ export default function Dashboard() {
                     Complete 5 lessons
                   </span>
                   <span className="text-xs font-bold" style={{ color: 'var(--color-primary)' }}>
-                    {Math.min(stats.completed, 5)}/5
+                    {Math.min(week.lessons, 5)}/5
                   </span>
                 </div>
                 <div className="w-full bg-gray-700 rounded-full h-2">
                   <div 
                     className="h-2 rounded-full transition-all" 
                     style={{ 
-                      width: `${Math.min((stats.completed / 5) * 100, 100)}%`,
+                      width: `${Math.min((week.lessons / 5) * 100, 100)}%`,
                       background: 'linear-gradient(90deg, #10b981 0%, #059669 100%)'
                     }}
                   ></div>
@@ -750,14 +724,14 @@ export default function Dashboard() {
                     Earn 100 points
                   </span>
                   <span className="text-xs font-bold" style={{ color: 'var(--color-warning)' }}>
-                    {Math.min(user?.totalPoints || 0, 100)}/100
+                    {Math.min(week.points, 100)}/100
                   </span>
                 </div>
                 <div className="w-full bg-gray-700 rounded-full h-2">
                   <div 
                     className="h-2 rounded-full transition-all" 
                     style={{ 
-                      width: `${Math.min(((user?.totalPoints || 0) / 100) * 100, 100)}%`,
+                      width: `${Math.min((week.points / 100) * 100, 100)}%`,
                       background: 'linear-gradient(90deg, #f59e0b 0%, #d97706 100%)'
                     }}
                   ></div>
@@ -888,20 +862,24 @@ export default function Dashboard() {
 
               {/* Badge 5: Early Bird */}
               <div className="text-center">
-                <div className="w-14 h-14 mx-auto rounded-full flex items-center justify-center text-xl mb-1.5 bg-gray-700 opacity-40">
-                  <FaClock className="text-gray-500" />
+                <div className={`w-14 h-14 mx-auto rounded-full flex items-center justify-center text-xl mb-1.5 transition-all ${
+                  badges.earlyBird ? 'bg-gradient-to-br from-yellow-500 to-orange-600 shadow-lg' : 'bg-gray-700 opacity-40'
+                }`}>
+                  <FaClock className="text-white" />
                 </div>
-                <p className="text-[10px] font-medium" style={{ color: 'var(--color-text-tertiary)' }}>
+                <p className="text-[10px] font-medium" title="Complete lessons before 9 am on 3 days" style={{ color: badges.earlyBird ? 'var(--color-text-primary)' : 'var(--color-text-tertiary)' }}>
                   Early Bird
                 </p>
               </div>
 
               {/* Badge 6: Perfectionist */}
               <div className="text-center">
-                <div className="w-14 h-14 mx-auto rounded-full flex items-center justify-center text-xl mb-1.5 bg-gray-700 opacity-40">
-                  <FaCheckCircle className="text-gray-500" />
+                <div className={`w-14 h-14 mx-auto rounded-full flex items-center justify-center text-xl mb-1.5 transition-all ${
+                  badges.perfectionist ? 'bg-gradient-to-br from-purple-500 to-indigo-700 shadow-lg' : 'bg-gray-700 opacity-40'
+                }`}>
+                  <FaCheckCircle className="text-white" />
                 </div>
-                <p className="text-[10px] font-medium" style={{ color: 'var(--color-text-tertiary)' }}>
+                <p className="text-[10px] font-medium" title="Score 100% on a quiz" style={{ color: badges.perfectionist ? 'var(--color-text-primary)' : 'var(--color-text-tertiary)' }}>
                   Perfectionist
                 </p>
               </div>
@@ -915,6 +893,17 @@ export default function Dashboard() {
           </div>
         </div>
       </section>
+
+      {(recsLoading || recs.length > 0) && (
+        <section className="mt-6 rounded-2xl shadow-custom-xl p-6 bg-elevated border border-light">
+          <h3 className="text-primary text-xl font-semibold mb-4">Recommended for you</h3>
+          <Recommendations
+            items={recs}
+            loading={recsLoading}
+            onStart={(course) => navigate('/dashboard/allcourses', { state: { suggestion: course } })}
+          />
+        </section>
+      )}
 
       {/* Floating Chatbot */}
       <ChatbotFloating />

@@ -1,7 +1,7 @@
 import React from "react";
 import { FaBook, FaClock, FaLightbulb } from "react-icons/fa";
 
-export default function Recommendations({ items = [], loading = false }) {
+export default function Recommendations({ items = [], loading = false, onStart }) {
   if (loading) {
     return (
       <div className="space-y-3">
@@ -62,7 +62,7 @@ export default function Recommendations({ items = [], loading = false }) {
                     : 'var(--color-error-light)',
                   color: 'var(--color-text-primary)'
                 }}>
-                  {course.difficulty.charAt(0).toUpperCase() + course.difficulty.slice(1)}
+                  {String(course.difficulty || 'beginner').replace(/^./, (c) => c.toUpperCase())}
                 </span>
                 
                 <span className="flex items-center gap-1" style={{ color: 'var(--color-text-tertiary)' }}>
@@ -89,6 +89,7 @@ export default function Recommendations({ items = [], loading = false }) {
             </div>
             
             <button 
+              onClick={() => onStart?.(course)}
               className="px-4 py-2 rounded-lg font-medium transition-all hover:opacity-90 shadow-md whitespace-nowrap"
               style={{
                 background: 'var(--gradient-primary)',

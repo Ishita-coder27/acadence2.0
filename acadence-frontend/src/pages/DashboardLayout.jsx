@@ -1,5 +1,5 @@
 // src/pages/DashboardLayout.jsx
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import {
@@ -9,11 +9,19 @@ import {
   HiChartBar,
   HiCog,
   HiLogout,
+  HiCode,
+  HiMicrophone,
+  HiDocumentText,
+  HiExternalLink,
 } from "react-icons/hi";
+import { AuthContext } from "../context/AuthContext";
+import { useAppLauncher } from "../context/AppLauncherContext";
 
 export default function DashboardLayout() {
   const [open, setOpen] = useState(true);
   const navigate = useNavigate();
+  const { logout } = useContext(AuthContext);
+  const openApp = useAppLauncher();
 
   const menu = [
     { to: "/dashboard", label: "Dashboard", icon: <HiOutlineHome /> },
@@ -22,8 +30,14 @@ export default function DashboardLayout() {
     { to: "/dashboard/settings", label: "Settings", icon: <HiCog /> },
   ];
 
+  const apps = [
+    { name: "codevanta", label: "Codevanta", icon: <HiCode /> },
+    { name: "voca", label: "Voca AI", icon: <HiMicrophone /> },
+    { name: "resume", label: "Resume Lab", icon: <HiDocumentText /> },
+  ];
+
   function signOut() {
-    localStorage.removeItem("token");
+    logout();
     toast.success("✅ Logged out successfully");
     navigate("/login");
   }
@@ -130,6 +144,35 @@ export default function DashboardLayout() {
                 </div>
               )}
             </NavLink>
+          ))}
+
+          {open && (
+            <p className="px-3 pt-4 pb-1 text-xs font-semibold" style={{ color: 'var(--color-text-tertiary)' }}>
+              My Apps
+            </p>
+          )}
+          {apps.map((app) => (
+            <button
+              key={app.name}
+              type="button"
+              onClick={() => openApp(app.name)}
+              title={`Open ${app.label} in a new tab`}
+              aria-label={`Open ${app.label} in a new tab`}
+              className="w-full flex items-center gap-3 p-3 rounded-lg text-left transition-all"
+              style={{ color: 'var(--color-text-secondary)' }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = 'var(--color-bg-tertiary)';
+                e.currentTarget.style.color = 'var(--color-text-primary)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = 'transparent';
+                e.currentTarget.style.color = 'var(--color-text-secondary)';
+              }}
+            >
+              <span className="text-xl">{app.icon}</span>
+              {open && <span className="font-medium flex-1">{app.label}</span>}
+              {open && <HiExternalLink className="text-sm opacity-60" />}
+            </button>
           ))}
         </nav>
 

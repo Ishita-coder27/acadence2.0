@@ -1,10 +1,10 @@
 import React, { useState } from "react";
 import { FaTimes, FaRobot, FaSpinner } from "react-icons/fa";
 
-export default function GenerateCourseDialog({ isOpen, onClose, onGenerate, isGenerating }) {
+export default function GenerateCourseDialog({ isOpen, onClose, onGenerate, isGenerating, suggestion }) {
   const [formData, setFormData] = useState({
-    topic: "",
-    difficulty: "beginner",
+    topic: suggestion?.title || "",
+    difficulty: ["intermediate", "advanced"].includes(suggestion?.difficulty) ? suggestion.difficulty : "beginner",
     numberOfLessons: 3,
   });
 

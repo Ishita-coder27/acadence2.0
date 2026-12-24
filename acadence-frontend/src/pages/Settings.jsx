@@ -4,8 +4,6 @@ import { AuthContext } from "../context/AuthContext";
 import {
   FaUser,
   FaLock,
-  FaBell,
-  FaGlobe,
   FaEye,
   FaEyeSlash,
   FaCheck,
@@ -15,6 +13,8 @@ import {
 import toast from "react-hot-toast";
 import axios from "axios";
 import API_BASE_URL from "../config";
+import { toAvatar } from "../lib/image";
+import VerifyEmailDialog from "../components/VerifyEmailDialog";
 
 export default function Settings() {
   const { user, refreshUser } = useContext(AuthContext);
@@ -33,16 +33,11 @@ export default function Settings() {
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  // Notification preferences
-  const [emailNotifications, setEmailNotifications] = useState(true);
-  const [courseUpdates, setCourseUpdates] = useState(true);
-  const [weeklyDigest, setWeeklyDigest] = useState(false);
+  const [verifying, setVerifying] = useState(false);
 
-  // Language preference
-  const [language, setLanguage] = useState("en");
-
-  const handleFileSelect = (e) => {
+  const handleFileSelect = async (e) => {
     const file = e.target.files[0];
+    e.target.value = ""; // so the same file can be picked again
     if (!file) return;
 
     // Check file type
@@ -51,18 +46,11 @@ export default function Settings() {
       return;
     }
 
-    // Check file size (max 5MB)
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error("Image size must be less than 5MB");
-      return;
+    try {
+      setPhotoPreview(await toAvatar(file));
+    } catch {
+      toast.error("That image couldn't be opened. Please try another one.");
     }
-
-    // Create preview
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setPhotoPreview(reader.result);
-    };
-    reader.readAsDataURL(file);
   };
 
   const handlePhotoUpload = async () => {
@@ -75,7 +63,7 @@ export default function Settings() {
       setUploadingPhoto(true);
       const authToken = localStorage.getItem('token');
 
-      const response = await axios.put(
+      await axios.put(
         `${API_BASE_URL}/api/users/profile-photo`,
         { profilePhoto: photoPreview },
         {
@@ -136,10 +124,6 @@ export default function Settings() {
       console.error("Error updating password:", error);
       toast.error(error.response?.data?.message || "Failed to update password");
     }
-  };
-
-  const handleNotificationSave = () => {
-    toast.success("Notification preferences saved!");
   };
 
   return (
@@ -235,6 +219,17 @@ export default function Settings() {
                 style={{ color: "var(--color-text-secondary)" }}
               >
                 {user?.email}
+                {user?.emailVerified ? (
+                  <span className="ml-2" style={{ color: "var(--color-success)" }}>Verified</span>
+                ) : (
+                  <button
+                    onClick={() => setVerifying(true)}
+                    className="ml-2 font-medium underline"
+                    style={{ color: "var(--color-primary)" }}
+                  >
+                    Verify email
+                  </button>
+                )}
               </p>
               <p
                 className="text-xs mt-1"
@@ -445,6 +440,9 @@ export default function Settings() {
           )}
         </div>
       </div>
+      {verifying && (
+        <VerifyEmailDialog onClose={() => setVerifying(false)} onVerified={() => setVerifying(false)} />
+      )}
     </div>
   );
 }

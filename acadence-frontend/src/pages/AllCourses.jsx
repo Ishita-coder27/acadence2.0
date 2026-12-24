@@ -1,6 +1,6 @@
 // src/pages/AllCourses.jsx
 import React, { useState, useContext } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { FaStar, FaStarHalfAlt, FaRegStar, FaRobot } from "react-icons/fa";
 import toast from "react-hot-toast";
 import axios from "axios";
@@ -21,7 +21,9 @@ import { AuthContext } from "../context/AuthContext";
 import API_BASE_URL from "../config";
 
 export default function Courses() {
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  // A course suggested on the dashboard opens the generator already filled in.
+  const suggestion = useLocation().state?.suggestion;
+  const [isDialogOpen, setIsDialogOpen] = useState(Boolean(suggestion));
   const [isGenerating, setIsGenerating] = useState(false);
   const { token } = useContext(AuthContext);
   const navigate = useNavigate();
@@ -147,13 +149,9 @@ export default function Courses() {
     
     // Get token from localStorage directly
     const authToken = localStorage.getItem('token');
-    console.log("Token from localStorage:", authToken ? "Present" : "Missing");
-    console.log("Token preview:", authToken ? authToken.substring(0, 20) + "..." : "null");
-    console.log("Token from context:", token ? "Present" : "Missing");
     
     // Check if user is logged in
     const user = localStorage.getItem('user');
-    console.log("User from localStorage:", user ? "Present" : "Missing");
     
     if (!authToken) {
       toast.error("Please login to generate courses");
@@ -165,10 +163,7 @@ export default function Courses() {
     // Try to decode the JWT to check if it's valid
     try {
       const payload = JSON.parse(atob(authToken.split('.')[1]));
-      console.log("Token payload:", payload);
-      console.log("Token expiry:", new Date(payload.exp * 1000));
-      console.log("Current time:", new Date());
-      
+          
       if (payload.exp * 1000 < Date.now()) {
         toast.error("Your session has expired. Please login again.");
         localStorage.removeItem('token');
@@ -390,6 +385,7 @@ export default function Courses() {
       {/* Generate Course Dialog */}
       <GenerateCourseDialog
         isOpen={isDialogOpen}
+        suggestion={suggestion}
         onClose={() => setIsDialogOpen(false)}
         onGenerate={handleGenerateCourse}
         isGenerating={isGenerating}

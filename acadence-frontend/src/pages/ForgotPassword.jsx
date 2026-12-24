@@ -24,11 +24,11 @@ export default function ForgotPassword() {
 
     try {
       setLoading(true);
-      const response = await axios.post(`${API_BASE_URL}/api/users/forgot-password`, {
+      await axios.post(`${API_BASE_URL}/api/users/forgot-password`, {
         email,
       });
 
-      toast.success("Reset code sent to your email!");
+      toast.success("If that email has an account, a reset code is on its way.");
       setStep(2);
     } catch (error) {
       console.error("Error sending reset code:", error);

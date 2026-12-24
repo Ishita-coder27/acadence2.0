@@ -120,7 +120,7 @@ export default function CourseDetails() {
       
       // Set completed lessons - check if user has completed them
       const completed = lessonsResponse.data
-        .filter(lesson => lesson.completedByCurrentUser || lesson.completed)
+        .filter(lesson => lesson.completedByCurrentUser)
         .map(lesson => lesson._id);
       setCompletedLessons(completed);
       
@@ -163,7 +163,7 @@ export default function CourseDetails() {
         toast.success(`✅ Lesson completed! +${response.data.pointsChange} points!`);
       } else if (!isCompleting && completedLessons.includes(lessonId)) {
         setCompletedLessons(completedLessons.filter(id => id !== lessonId));
-        toast.info(`Lesson marked as incomplete. ${response.data.pointsChange} points.`);
+        toast(`Lesson marked as incomplete. ${response.data.pointsChange} points.`);
       }
       
       // Refresh course to update progress
