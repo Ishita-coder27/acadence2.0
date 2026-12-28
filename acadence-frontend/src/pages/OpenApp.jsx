@@ -5,7 +5,6 @@ import API_BASE_URL from "../config";
 import { AuthContext } from "../context/AuthContext";
 import VerifyEmailDialog from "../components/VerifyEmailDialog";
 import { getTheme } from "../suite/suite";
-import { whenAwake } from "../suite/whenAwake";
 
 const NAMES = { codevanta: "Codevanta", voca: "Voca AI", resume: "Resume Lab" };
 
@@ -22,7 +21,7 @@ export default function OpenApp() {
   const open = async () => {
     setError("");
     try {
-      const { data } = await whenAwake(() => axios.post(`${API_BASE_URL}/api/sso/launch`, { app }, { headers: { Authorization: `Bearer ${token}` } }));
+      const { data } = await axios.post(`${API_BASE_URL}/api/sso/launch`, { app }, { headers: { Authorization: `Bearer ${token}` } });
       const joiner = /[?#]/.test(data.url) ? "&" : "?";
       const to = params.get("to"); // the page to land on; the app checks that it knows it
       window.location.replace(`${data.url}${joiner}${new URLSearchParams({ theme: getTheme(), ...(to && { to }) })}`);

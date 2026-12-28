@@ -108,6 +108,7 @@ h1, h2, h3, .s-display { font-family: var(--s-display); font-stretch: 112%; lett
 @keyframes s-turn { to { --s-turn: 360deg; } }
 
 /* Points on their way to the total */
+.s-waking { position: fixed; z-index: 900; left: 50%; top: 14px; translate: -50% 0; margin: 0; padding: 9px 16px; max-width: calc(100vw - 32px); border: 1px solid var(--s-line); border-radius: var(--s-radius); background: var(--s-raised); color: var(--s-text); font: 600 14.5px var(--s-body); animation: s-rise 0.3s var(--s-ease) backwards; }
 .s-award { position: fixed; left: 0; top: 0; z-index: 999; padding: 5px 10px; border-radius: var(--s-radius-s); offset-rotate: 0deg; font: 700 17px var(--s-body); color: var(--s-on-accent); background: var(--s-accent); pointer-events: none; }
 .s-award-route { position: fixed; inset: 0; z-index: 998; width: 100vw; height: 100vh; pointer-events: none; }
 .s-award-route path { fill: none; stroke: var(--s-accent); stroke-width: 5; stroke-linejoin: round; stroke-dasharray: 1; opacity: 0.75; }
