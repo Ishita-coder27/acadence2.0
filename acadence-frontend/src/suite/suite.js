@@ -420,10 +420,12 @@ class SuiteDock extends HTMLElement {
   }
   build() {
     const here = this.getAttribute("app");
+    // The other apps are opened through Acadence. Where it has no address yet, there is nothing to switch to.
+    const apps = here === "acadence" || this.getAttribute("acadence") ? APPS : [];
     const nav = document.createElement("nav");
     nav.setAttribute("aria-label", "Your apps");
     nav.innerHTML =
-      APPS.map(([id, name]) => `<a data-app-link="${id}" aria-label="${name}" style="--c: var(--app-${id})" ${id === here ? 'aria-current="page"' : ""}>${name}</a>`).join("") +
+      apps.map(([id, name]) => `<a data-app-link="${id}" aria-label="${name}" style="--c: var(--app-${id})" ${id === here ? 'aria-current="page"' : ""}>${name}</a>`).join("") +
       '<button type="button"></button>';
     this.append(nav);
     nav.querySelector("button").addEventListener("click", () => setTheme(getTheme() === "dark" ? "light" : "dark"));

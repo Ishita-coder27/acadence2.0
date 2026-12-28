@@ -3,33 +3,40 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-export const emailConfigured = () => Boolean(process.env.EMAIL_USER && process.env.EMAIL_PASSWORD);
+// EMAIL_USER is the address the emails come from. They go out in one of two ways:
+//   BREVO_API_KEY   through Brevo's web API. Works everywhere.
+//   EMAIL_PASSWORD  through Gmail or Outlook. Hosts such as Render's free plan block this.
+const usesBrevo = () => Boolean(process.env.BREVO_API_KEY);
+export const emailConfigured = () => Boolean(process.env.EMAIL_USER && (process.env.BREVO_API_KEY || process.env.EMAIL_PASSWORD));
 
-// Create email transporter
-const createTransporter = () => {
-  // Check if using Gmail or Outlook
-  const isGmail = process.env.EMAIL_USER?.includes('@gmail.com');
-  const isOutlook = process.env.EMAIL_USER?.includes('@outlook.com') || 
-                    process.env.EMAIL_USER?.includes('@hotmail.com');
-  
-  if (isOutlook) {
-    return nodemailer.createTransport({
-      service: 'outlook',
-      auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASSWORD,
-      },
-    });
-  }
-  
-  // Default to Gmail
-  return nodemailer.createTransport({
-    service: 'gmail',
-    auth: {
-      user: process.env.EMAIL_USER,
-      pass: process.env.EMAIL_PASSWORD,
-    },
+const SENDER_NAME = 'Acadence Learning Platform';
+
+const sendWithBrevo = async ({ to, subject, html, text }) => {
+  const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: { 'api-key': process.env.BREVO_API_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({
+      sender: { name: SENDER_NAME, email: process.env.EMAIL_USER },
+      to: [{ email: to }],
+      subject,
+      htmlContent: html,
+      textContent: text,
+    }),
+    signal: AbortSignal.timeout(20000),
   });
+  if (res.ok) return;
+  const reason = await res.json().catch(() => ({}));
+  // Brevo's reason says what to fix: a wrong key, an unconfirmed sender, or an IP address it doesn't know yet
+  throw new Error(`Brevo refused the email (${res.status}): ${reason.message || reason.code || 'no reason given'}`);
+};
+
+const sendWithMailbox = async ({ to, subject, html, text }) => {
+  const service = /@(outlook|hotmail)\.com$/i.test(process.env.EMAIL_USER) ? 'outlook' : 'gmail';
+  const mailbox = nodemailer.createTransport({
+    service,
+    auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASSWORD },
+  });
+  await mailbox.sendMail({ from: `"${SENDER_NAME}" <${process.env.EMAIL_USER}>`, to, subject, html, text });
 };
 
 const KINDS = {
@@ -60,14 +67,11 @@ const sendCodeEmail = async (kind, email, code, userName) => {
       console.log(`[dev] ${kind} code for ${email}: ${code}`);
       return { success: true };
     }
-    throw new Error('Email is not set up on this server (EMAIL_USER / EMAIL_PASSWORD)');
+    throw new Error('Email is not set up on this server (EMAIL_USER and BREVO_API_KEY)');
   }
 
   try {
-    const transporter = createTransporter();
-
-    const mailOptions = {
-      from: `"Acadence Learning Platform" <${process.env.EMAIL_USER}>`,
+    const message = {
       to: email,
       subject: copy.subject,
       html: `
@@ -194,11 +198,10 @@ The Acadence Team
       `,
     };
 
-    const info = await transporter.sendMail(mailOptions);
-    console.log('✅ Email sent successfully to:', email);
-    return { success: true, messageId: info.messageId };
+    await (usesBrevo() ? sendWithBrevo(message) : sendWithMailbox(message));
+    return { success: true };
   } catch (error) {
-    console.error('❌ Error sending email:', error);
+    console.error(`Could not send the ${kind} email:`, error.message);
     throw error;
   }
 };

@@ -8,7 +8,8 @@ import { signAppToken } from "../middleware/appAuth.js";
 import { authLimiter } from "../middleware/rateLimit.js";
 
 const router = express.Router();
-const TICKET_TTL_MS = 60 * 1000;
+// Long enough for the other app's server to wake up first: on a free plan that takes about a minute
+const TICKET_TTL_MS = 5 * 60 * 1000;
 
 const sha256 = (value) => crypto.createHash("sha256").update(value).digest("hex");
 const sameSecret = (a, b) =>
