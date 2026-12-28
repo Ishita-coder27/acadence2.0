@@ -9,7 +9,7 @@ export const APPS = {
     link: (base, code) => `${base}/sso#code=${code}`,
   },
   voca: {
-    url: () => clean(process.env.VOCA_URL) || "https://mockinterviewerai.netlify.app",
+    url: () => clean(process.env.VOCA_URL) || "https://ai-interviewer-sigma-self.vercel.app",
     secret: () => process.env.VOCA_SSO_SECRET,
     link: (base, code) => `${base}/sso#code=${code}`,
   },

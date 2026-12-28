@@ -1,5 +1,18 @@
 # Acadence - AI-Powered E-Learning Platform
 
+**Live: https://acadence2-0.vercel.app**
+
+Acadence is one of four apps that share one login. Sign up on [Acadence](https://acadence2-0.vercel.app) and the others open already signed in.
+
+| App | What it does | Live | Code |
+|---|---|---|---|
+| **Acadence** | Courses, study plans and flashcards made for you | [Open](https://acadence2-0.vercel.app) | this repo |
+| Codevanta | 75 interview problems and live coding with a friend | [Open](https://codevanta-five.vercel.app) | [Code](https://github.com/Ishita-coder27/Codevanta) |
+| Voca AI | Practice interviews with scores and feedback | [Open](https://ai-interviewer-sigma-self.vercel.app) | [Code](https://github.com/Ishita-coder27/ai-interviewer) |
+| Resume Lab | Build a resume and check it against a job | [Open](https://resumeanalyzergit-vlkyxcbk6tkehnc5yf5bcd.streamlit.app) | [Code](https://github.com/Ishita-coder27/Resume_analyzer) |
+
+The servers are on a free plan, so the first visit can take a minute.
+
 A modern full-stack Learning Management System (LMS) built using the MERN stack that combines Artificial Intelligence, gamification, and personalized learning experiences. Acadence enables users to generate complete courses using Google Gemini AI, track learning progress, earn achievements, and maintain learning streaks through an engaging and intuitive platform.
 
 ---

@@ -3,15 +3,13 @@
 ## 🚀 Setup Steps
 
 ### 1. Environment Setup
-Your `.env` file already contains the Gemini API key. Verify it's present:
+Put your own Gemini API key in `.env`:
 
 ```env
-GEMINI_API_KEY=AIzaSyAE6Fmv8fAKve3RzmsQVQQGbw-TBTigTII
+GEMINI_API_KEY=your_gemini_api_key
 MONGO_URI=mongodb+srv://...
 PORT=5000
 ```
-
-✅ **Status**: Already configured!
 
 ### 2. Dependencies
 All required packages are already installed:
